@@ -373,6 +373,10 @@ td { word-break: break-word; }
   💌 访客留言
 </button>
 
+<button type="button" onclick="switchRecordTab('weekend')">
+  📒 周末手账
+</button>
+
 </div>
 
 
@@ -451,6 +455,20 @@ td { word-break: break-word; }
 
   <tbody id="guestbookRecordBody"></tbody>
 
+</table>
+
+<!-- 周末手账记录表 -->
+<table id="weekendTable" style="display:none">
+  <thead>
+    <tr>
+      <th>编号</th>
+      <th>周六记录</th>
+      <th>周日记录</th>
+      <th>提交时间</th>
+      <th>操作</th>
+    </tr>
+  </thead>
+  <tbody id="weekendRecordBody"></tbody>
 </table>
 
 
@@ -668,12 +686,14 @@ function switchRecordTab(type) {
   const careTable = document.getElementById('careTable');
   const visitTable = document.getElementById('visitTable');
   const guestbookTable = document.getElementById('guestbookTable');
+  const weekendTable = document.getElementById('weekendTable');
 
   // 隐藏所有表格
   dateTable.style.display = 'none';
   careTable.style.display = 'none';
   visitTable.style.display = 'none';
   guestbookTable.style.display = 'none';
+  weekendTable.style.display = 'none';
 
   // 根据分类显示对应表格
   if (type === 'date') {
@@ -695,6 +715,11 @@ function switchRecordTab(type) {
 
     guestbookTable.style.display = 'table';
     loadGuestbookRecords();
+
+  } else if (type === 'weekend') {
+
+    weekendTable.style.display = 'table';
+    loadWeekendRecords();
 
   }
 
@@ -813,6 +838,64 @@ async function loadVisitRecords() {
 }
 
   
+// 加载周末手账记录
+async function loadWeekendRecords() {
+  const status = document.getElementById('recordStatus');
+  const table = document.getElementById('weekendTable');
+  const body = document.getElementById('weekendRecordBody');
+
+  status.textContent = '正在加载周末手账...';
+  table.style.display = 'none';
+
+  try {
+    const result = await request({ action: 'weekendAdminList', token });
+    const records = result.records || [];
+
+    if (!records.length) {
+      body.innerHTML = '';
+      status.textContent = '目前还没有周末手账提交';
+      return;
+    }
+
+    const moodLabels = ['😩', '😐', '🙂', '😄', '🤩'];
+    const daySummary = (day) => {
+      if (!day) return '—';
+      const items = [...(day.picks || []), ...(day.custom || [])].map(escapeHTML);
+      return `${items.length ? items.join('、') : '未记录'}<br><small>心情：${moodLabels[Number(day.mood)] || '🙂'}</small>${day.note ? `<br>补充：${escapeHTML(day.note)}` : ''}`;
+    };
+
+    body.innerHTML = records.map(record => {
+      const content = record.content || {};
+      return `<tr>
+        <td>${escapeHTML(record.id)}</td>
+        <td style="min-width:220px;white-space:normal">${daySummary(content.saturday)}</td>
+        <td style="min-width:220px;white-space:normal">${daySummary(content.sunday)}</td>
+        <td>${escapeHTML(formatDate(record.submitted_at))}</td>
+        <td><button class="danger" onclick="deleteWeekendRecord(${Number(record.id)})">删除</button></td>
+      </tr>`;
+    }).join('');
+
+    status.textContent = `共 ${records.length} 条周末手账记录（最多100条）`;
+    table.style.display = 'table';
+  } catch (error) {
+    status.textContent = '周末手账读取失败：' + error.message;
+    handleAuthError(error);
+  }
+}
+
+// 删除周末手账记录
+async function deleteWeekendRecord(id) {
+  if (!confirm('确定删除这条周末手账记录吗？删除后无法恢复。')) return;
+  try {
+    const result = await request({ action: 'weekendAdminDelete', token, id });
+    alert(result.message || '删除成功');
+    await loadWeekendRecords();
+  } catch (error) {
+    alert('删除失败：' + error.message);
+    handleAuthError(error);
+  }
+}
+
 // 加载访客留言
 async function loadGuestbookRecords() {
 
@@ -1207,6 +1290,10 @@ async function refreshDashboard() {
     recordTask = loadCareRecords();
   } else if (currentRecordTab === 'visit') {
     recordTask = loadVisitRecords();
+  } else if (currentRecordTab === 'guestbook') {
+    recordTask = loadGuestbookRecords();
+  } else if (currentRecordTab === 'weekend') {
+    recordTask = loadWeekendRecords();
   }
 
   await Promise.all([
