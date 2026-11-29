@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的周末手账 · 周末干了啥</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=ZCOOL+KuaiLe&display=swap">
+<style>
+:root{--bg:#fbf1dc;--fg:#3a2a20;--card:#fffdf6;--pri:#e8673a;--sec:#c9ecd2;--muted:#8a7a6c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Sans SC",sans-serif}
+.wrap{max-width:680px;margin:0 auto;padding:48px 16px}.disp{font-family:"ZCOOL KuaiLe",sans-serif}
+header{text-align:center}h1{font-size:46px;margin:10px 0;font-weight:900}.sub{color:var(--muted)}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.card{margin-top:40px;padding:24px;border:2px solid var(--fg);border-radius:24px;background:var(--card);box-shadow:6px 6px 0 var(--fg)}
+.card h2{font-size:30px;margin:0}.lbl{margin:20px 0 8px;font-size:14px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--fg);border-radius:99px;padding:6px 12px;font-size:14px;background:var(--bg);transition:.15s}
+.chip.on{background:var(--pri);color:#fff;transform:scale(1.05)}.tag{background:var(--sec);border:2px solid var(--fg);border-radius:99px;padding:4px 12px;font-size:14px}
+.tag button{background:none;border:0;color:var(--muted);margin-left:4px}
+.add{display:grid;grid-template-columns:1fr auto;gap:8px}
+input,textarea{min-width:0;width:100%;border:2px solid var(--fg);border-radius:8px;background:var(--bg);padding:9px 12px}
+textarea{margin-top:16px}.addbtn{border:2px solid var(--fg);border-radius:8px;background:var(--sec);padding:0 16px;font-weight:700}
+.mood button{background:none;border:0;font-size:30px;opacity:.35;transition:.15s}.mood button.on{opacity:1;transform:scale(1.25)}
+.submit{margin-top:40px;width:100%;padding:16px;border:2px solid var(--fg);border-radius:16px;background:var(--pri);color:#fff;font-size:20px;font-weight:900;box-shadow:4px 4px 0 var(--fg)}
+.submit:disabled{opacity:.4;cursor:not-allowed}
+.res{animation:pop .35s}@keyframes pop{from{opacity:0;transform:scale(.95)}}
+.res section{margin-top:28px;padding-top:20px;border-top:2px dashed #e0d4c0}
+</style>
+</head>
+<body><div class="wrap" id="app"></div>
+<script>
+const DAYS=["周六","周日"],PRESETS=["😴 睡懒觉","☕ 喝咖啡","🍜 吃大餐","🚴 运动","📚 看书","🎬 看电影","🛒 逛街","🌳 去公园","🎮 打游戏","🧹 大扫除","👫 见朋友","🏠 宅家"],MOODS=["😩","😐","🙂","😄","🤩"];
+const data={周六:{picks:[],custom:[],note:"",mood:3},周日:{picks:[],custom:[],note:"",mood:3}};
+const API_URL="https://significant-pelican-d3bx1b552074-1543155648.ap-shanghai.app.tcloudbase.com/submit";
+let submitted=false,submitting=false,emailNotice="";const app=document.getElementById("app");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const total=()=>DAYS.reduce((n,d)=>n+data[d].picks.length+data[d].custom.length,0);
+function render(){
+ if(submitted){app.innerHTML=`<div class="card res"><div style="text-align:center;font-size:60px">🎉</div><h1 class="disp" style="text-align:center">周末提交成功！</h1><p class="sub" style="text-align:center">这个周末你一共做了 ${total()} 件事</p><p class="sub" style="text-align:center;font-size:13px">${esc(emailNotice)}</p>
+ ${DAYS.map(d=>{const x=data[d],all=[...x.picks,...x.custom];return `<section><h2 class="disp" style="margin:0">${d} ${MOODS[x.mood]}</h2><div class="chips" style="margin-top:12px">${all.length?all.map(i=>`<span class="tag">${esc(i)}</span>`).join(""):`<span class="sub">没有记录</span>`}</div>${x.note?`<p>“${esc(x.note)}”</p>`:""}</section>`}).join("")}
+ <button class="submit" style="font-size:16px" onclick="submitted=false;render()">返回修改</button></div>`;return}
+ app.innerHTML=`<header><div class="disp" style="color:var(--pri);letter-spacing:5px">WEEKEND JOURNAL</div><h1 class="disp">这个周末，我干了啥？</h1><p class="sub">点选预设，或者自己写下来，最后提交。</p><p class="sub" style="font-size:12px">打开页面会记录访问时间、设备和网络信息；提交后，内容会保存到管理后台并发送邮件通知。</p></header>
+ ${DAYS.map(d=>{const x=data[d];return `<div class="card"><h2 class="disp">${d==="周六"?"🌞 周六":"🌙 周日"}</h2>
+ <div class="lbl">选一选</div><div class="chips">${PRESETS.map(p=>`<button class="chip ${x.picks.includes(p)?"on":""}" onclick="toggle('${d}','${p}')">${p}</button>`).join("")}</div>
+ <div class="lbl">自己写</div><div class="add"><input id="in-${d}" placeholder="比如：给猫洗了个澡" onkeydown="if(event.key==='Enter')addC('${d}')"><button class="addbtn" onclick="addC('${d}')">添加</button></div>
+ ${x.custom.length?`<div class="chips" style="margin-top:12px">${x.custom.map((c,i)=>`<span class="tag">${esc(c)}<button onclick="delC('${d}',${i})">×</button></span>`).join("")}</div>`:""}
+ <div class="lbl">今天心情</div><div class="mood">${MOODS.map((m,i)=>`<button class="${x.mood===i?"on":""}" onclick="data['${d}'].mood=${i};render()">${m}</button>`).join("")}</div>
+ <textarea rows="2" placeholder="想多说两句？（可选）" oninput="data['${d}'].note=this.value">${esc(x.note)}</textarea></div>`}).join("")}
+ <button id="submitBtn" class="submit" ${total()&&!submitting?"":"disabled"} onclick="submitWeekend()">${submitting?"正在提交…":"提交我的周末"}${total()?`（${total()} 件事）`:""}</button><p id="submitStatus" class="sub" style="text-align:center;min-height:24px"></p>`;
+}
+function toggle(d,p){const a=data[d].picks;data[d].picks=a.includes(p)?a.filter(i=>i!==p):[...a,p];render()}
+function addC(d){const v=document.getElementById("in-"+d).value.trim();if(!v)return;data[d].custom.push("✏️ "+v);render();document.getElementById("in-"+d).focus()}
+function delC(d,i){data[d].custom.splice(i,1);render()}
+
+async function submitWeekend(){
+ if(submitting||!total())return;
+ submitting=true;render();
+ try{
+  const content={
+   saturday:{picks:[...data["周六"].picks],custom:[...data["周六"].custom],note:data["周六"].note,mood:data["周六"].mood},
+   sunday:{picks:[...data["周日"].picks],custom:[...data["周日"].custom],note:data["周日"].note,mood:data["周日"].mood}
+  };
+  const response=await fetch(API_URL,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({action:"weekendSubmit",content})
+  });
+  const result=await response.json();
+  if(!response.ok||!result.success)throw new Error(result.message||"提交失败，请稍后重试");
+  emailNotice=result.emailSent?"记录已保存，邮件通知已发送。":"记录已保存到后台，但邮件通知发送失败，请联系管理员检查邮箱配置。";
+  submitted=true;submitting=false;render();scrollTo(0,0);
+ }catch(error){
+  submitting=false;render();
+  const message=document.getElementById("submitStatus");
+  if(message)message.textContent=error.message||"网络异常，请稍后重试";
+ }
+}
+
+// 页面打开时记录一次访问；访问记录失败不影响网页正常使用
+fetch(API_URL,{
+ method:"POST",
+ headers:{"Content-Type":"application/json"},
+ body:JSON.stringify({action:"weekendVisit",page:"weekend-journal.html"})
+}).catch(error=>console.warn("访问记录暂时未能发送：",error));
+
+render();
+</script></body></html>
