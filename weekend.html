@@ -30,7 +30,7 @@ textarea{margin-top:16px}.addbtn{border:2px solid var(--fg);border-radius:8px;ba
 <script>
 const DAYS=["周六","周日"],PRESETS=["😴 睡懒觉","☕ 喝咖啡","🍜 吃大餐","🚴 运动","📚 看书","🎬 看电影","🛒 逛街","🌳 去公园","🎮 打游戏","🧹 大扫除","👫 见朋友","🏠 宅家"],MOODS=["😩","😐","🙂","😄","🤩"];
 const data={周六:{picks:[],custom:[],note:"",mood:3},周日:{picks:[],custom:[],note:"",mood:3}};
-const API_URL="https://significant-pelican-d3bx1b552074-1543155648.ap-shanghai.app.tcloudbase.com/submit";
+const API_URL="https://env-00jy76qcagij.dev-hz.cloudbasefunction.cn/website-api";
 let submitted=false,submitting=false,emailNotice="";const app=document.getElementById("app");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const total=()=>DAYS.reduce((n,d)=>n+data[d].picks.length+data[d].custom.length,0);
