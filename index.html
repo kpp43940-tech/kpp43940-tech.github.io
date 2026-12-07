@@ -564,6 +564,41 @@ button{cursor:pointer}
   font-size:12px;
 }
 
+/* 记录我的一天：首页悬浮入口 */
+.day-floating-link{
+  position:fixed;
+  right:18px;
+  bottom:18px;
+  z-index:15;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:12px 18px;
+  border:1px solid #ffffffcc;
+  border-radius:999px;
+  background:linear-gradient(120deg,#fff1df,#ffe0ea);
+  color:#b05a6e;
+  font-size:14px;
+  font-weight:bold;
+  text-decoration:none;
+  box-shadow:0 10px 28px #b9859540;
+  transition:transform .2s,box-shadow .2s;
+}
+
+.day-floating-link:hover{
+  transform:translateY(-3px);
+  box-shadow:0 14px 32px #b9859555;
+}
+
+@media(max-width:600px){
+  .day-floating-link{
+    right:12px;
+    bottom:14px;
+    padding:10px 15px;
+    font-size:13px;
+  }
+}
+
 footer{
   text-align:center;
   padding:25px;
@@ -1218,6 +1253,8 @@ footer{
 </main>
 
 <footer>MADE WITH 💙 · MY LITTLE FANTASY PLANET</footer>
+
+<a class="day-floating-link" href="my-day.html">🌤️ 记录我的一天</a>
 
 <!-- 主人登录窗口 -->
 <div class="modal" id="loginModal">
