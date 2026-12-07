@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>约会邀请 - 管理后台</title>
+<title>个人网站 - 管理后台</title>
 
 <style>
 * { box-sizing: border-box; }
@@ -18,7 +18,7 @@ body {
 }
 
 .container {
-  max-width: 1000px;
+  max-width: 1320px;
   margin: 30px auto;
 }
 
@@ -165,6 +165,114 @@ td { word-break: break-word; }
   line-height: 1.7;
 }
 
+/* 记录分类标签 */
+.tab-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 18px;
+}
+
+.tab-btn {
+  border: 1px solid #f3d3df;
+  border-radius: 999px;
+  padding: 9px 14px;
+  background: #fff;
+  color: #b56d88;
+  font-size: 13px;
+  box-shadow: none;
+}
+
+.tab-btn:hover {
+  background: #fff3f8;
+  color: #d05f87;
+}
+
+.tab-btn.active {
+  border-color: #ed83a8;
+  background: #ed83a8;
+  color: #fff;
+}
+
+.day-tag {
+  display: inline-block;
+  padding: 2px 7px;
+  margin: 2px 2px 2px 0;
+  border: 1px solid #f3d3df;
+  border-radius: 999px;
+  background: #fff2f6;
+  color: #b56d88;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+#dayTable { min-width: 1185px; }
+#recordTable { min-width: 760px; }
+#careTable { min-width: 960px; }
+#visitTable { min-width: 900px; }
+#guestbookTable { min-width: 900px; }
+#weekendTable { min-width: 820px; }
+#dayTable th { white-space: nowrap; }
+#dayTable td { vertical-align: top; }
+#dayTable .nowrap { white-space: nowrap; }
+.table-wrap table th:first-child,
+.table-wrap table td:first-child { width: 38px; text-align: center; }
+
+.bulk-bar {
+  display: none;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0 12px;
+  padding: 12px 14px;
+  border: 1px solid #f3d3df;
+  border-radius: 12px;
+  background: #fff7fa;
+  color: #b56d88;
+  font-size: 13px;
+}
+
+.bulk-bar strong { color: #e66c99; font-size: 16px; }
+
+.bulk-bar button {
+  padding: 8px 13px;
+  font-size: 12px;
+}
+
+.bulk-bar button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.day-email-btn { margin-left: auto; }
+
+.day-email-status {
+  color: #65b98a;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.day-visit-note {
+  margin: 0 0 10px;
+  padding: 9px 12px;
+  border-left: 3px solid #ed83a8;
+  border-radius: 6px;
+  background: #fff7fa;
+  color: #999;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.row-check,
+.row-check-all {
+  width: 17px;
+  height: 17px;
+  accent-color: #ed83a8;
+  cursor: pointer;
+}
+
+td small { color: #999; }
+
 @media(max-width:600px) {
   .card { padding: 18px; }
   .container { margin-top: 10px; }
@@ -176,6 +284,11 @@ td { word-break: break-word; }
   .switch-buttons button {
     flex: 1;
   }
+
+  .tab-btn {
+    padding: 8px 11px;
+    font-size: 12px;
+  }
 }
 </style>
 </head>
@@ -186,7 +299,7 @@ td { word-break: break-word; }
 <div id="loginPage" class="card">
 
   <h1>💕 管理员登录</h1>
-  <p class="subtitle">约会邀请管理中心</p>
+  <p class="subtitle">个人网站管理中心</p>
 
   <input
     id="username"
@@ -221,7 +334,7 @@ td { word-break: break-word; }
     <div class="toolbar">
       <div>
         <h1 style="text-align:left;margin-bottom:5px">
-          💕 约会管理后台
+          🌤️ 个人网站管理后台
         </h1>
         <span style="color:#999">欢迎回来，管理员</span>
       </div>
@@ -340,51 +453,80 @@ td { word-break: break-word; }
 
     <!-- 记录数量 -->
     <div class="stat">
-      <div>当前显示记录数量（最多100条）</div>
+      <div>当前分类记录数量（最多100条）</div>
       <strong id="total">0</strong>
     </div>
 
 
-    <!-- 约会记录 -->
-    <h3>📋 约会提交记录</h3>
+    <!-- 记录管理 -->
+    <h3>📋 记录管理</h3>
 
     <div id="recordStatus" class="message">
       正在加载...
     </div>
 
-    <div class="table-wrap">
-      
-
-<div style="margin: 16px 0;">
-  <button type="button" onclick="switchRecordTab('date')">
+<div class="tab-bar">
+  <button type="button" class="tab-btn active" data-tab="date" onclick="switchRecordTab('date')">
     💌 约会邀请
   </button>
 
-  <button type="button" onclick="switchRecordTab('care')">
+  <button type="button" class="tab-btn" data-tab="care" onclick="switchRecordTab('care')">
     🏠 归家关怀回复
   </button>
 
-  <button type="button" onclick="switchRecordTab('visit')">
+  <button type="button" class="tab-btn" data-tab="visit" onclick="switchRecordTab('visit')">
     👀 访客访问记录
   </button>
 
-  
-<button type="button" onclick="switchRecordTab('guestbook')">
-  💌 访客留言
-</button>
+  <button type="button" class="tab-btn" data-tab="guestbook" onclick="switchRecordTab('guestbook')">
+    💌 访客留言
+  </button>
 
-<button type="button" onclick="switchRecordTab('weekend')">
-  📒 周末手账
-</button>
+  <button type="button" class="tab-btn" data-tab="weekend" onclick="switchRecordTab('weekend')">
+    📒 周末手账
+  </button>
 
+  <button type="button" class="tab-btn" data-tab="day" onclick="switchRecordTab('day')">
+    🌤️ 我的一天
+  </button>
 </div>
 
+<div id="dayVisitNote" class="day-visit-note" style="display:none">
+  👀 新网站的访问记录会写入「👀 访客访问记录」，页面列显示 <code>my-day.html</code>。
+</div>
 
+<div id="bulkBar" class="bulk-bar">
+  <span>已选 <strong id="selectedCount">0</strong> 条</span>
+  <button
+    type="button"
+    class="danger"
+    id="bulkDeleteBtn"
+    disabled
+    onclick="deleteSelectedBatch()"
+  >
+    批量删除选中记录
+  </button>
+  <button type="button" class="secondary" onclick="clearBulkSelection()">
+    取消选择
+  </button>
+  <button
+    type="button"
+    class="success day-email-btn"
+    id="dayEmailTestBtn"
+    onclick="testDayEmail()"
+  >
+    📧 测试邮件通知
+  </button>
+  <span id="dayEmailStatus" class="day-email-status"></span>
+</div>
+
+    <div class="table-wrap">
 
       <table id="recordTable" style="display:none">
 
         <thead>
           <tr>
+            <th><input type="checkbox" class="row-check-all" aria-label="全选约会邀请记录"></th>
             <th>编号</th>
             <th>活动</th>
             <th>日期</th>
@@ -403,6 +545,7 @@ td { word-break: break-word; }
 
   <thead>
     <tr>
+      <th><input type="checkbox" class="row-check-all" aria-label="全选归家关怀回复"></th>
       <th>编号</th>
       <th>抵达情况</th>
       <th>电量状态</th>
@@ -423,6 +566,7 @@ td { word-break: break-word; }
 
   <thead>
     <tr>
+      <th><input type="checkbox" class="row-check-all" aria-label="全选访客访问记录"></th>
       <th>编号</th>
       <th>IP 地址</th>
       <th>设备类型</th>
@@ -443,6 +587,7 @@ td { word-break: break-word; }
 
   <thead>
     <tr>
+      <th><input type="checkbox" class="row-check-all" aria-label="全选访客留言"></th>
       <th>编号</th>
       <th>昵称</th>
       <th>留言主题</th>
@@ -461,6 +606,7 @@ td { word-break: break-word; }
 <table id="weekendTable" style="display:none">
   <thead>
     <tr>
+      <th><input type="checkbox" class="row-check-all" aria-label="全选周末手账记录"></th>
       <th>编号</th>
       <th>周六记录</th>
       <th>周日记录</th>
@@ -469,6 +615,25 @@ td { word-break: break-word; }
     </tr>
   </thead>
   <tbody id="weekendRecordBody"></tbody>
+</table>
+
+<!-- 我的一天记录表 -->
+<table id="dayTable" style="display:none">
+  <thead>
+    <tr>
+      <th><input type="checkbox" class="row-check-all" aria-label="全选我的一天记录"></th>
+      <th>编号</th>
+      <th>日期 / 署名</th>
+      <th>心情 / 天气 / 评分</th>
+      <th>今日高光</th>
+      <th>小确幸</th>
+      <th>对明天说</th>
+      <th>标签</th>
+      <th>提交时间</th>
+      <th>操作</th>
+    </tr>
+  </thead>
+  <tbody id="dayRecordBody"></tbody>
 </table>
 
 
@@ -583,9 +748,12 @@ async function login() {
 
     document.getElementById('password').value = '';
 
+    resetRecordTables();
+
     await Promise.all([
       loadRecords(),
-      loadSubmissionStatus()
+      loadSubmissionStatus(),
+      loadCareSubmissionStatus()
     ]);
 
   } catch (error) {
@@ -633,12 +801,14 @@ async function loadRecords() {
       status.textContent = '目前还没有提交记录';
 
       body.innerHTML = '';
+      updateBulkUI();
 
       return;
     }
 
     body.innerHTML = records.map(record => `
       <tr>
+        <td><input type="checkbox" class="row-check" value="${Number(record.id)}" aria-label="选择记录 ${escapeHTML(record.id)}"></td>
         <td>${escapeHTML(record.id)}</td>
         <td>${escapeHTML(record.activity)}</td>
         <td>${escapeHTML(record.day)}</td>
@@ -659,6 +829,7 @@ async function loadRecords() {
     status.textContent = '';
 
     table.style.display = 'table';
+    updateBulkUI();
 
   } catch (error) {
 
@@ -675,6 +846,36 @@ async function loadRecords() {
 // 当前后台记录分类
 let currentRecordTab = 'date';
 
+// 重置所有记录表格到「约会邀请」分类
+function resetRecordTables() {
+  const tableIds = ['recordTable', 'careTable', 'visitTable', 'guestbookTable', 'weekendTable', 'dayTable'];
+
+  tableIds.forEach(id => {
+    const table = document.getElementById(id);
+    if (table) table.style.display = 'none';
+  });
+
+  currentRecordTab = 'date';
+
+  document.querySelectorAll('.tab-btn').forEach(button => {
+    button.classList.toggle('active', button.dataset.tab === 'date');
+  });
+
+  const bulkBar = document.getElementById('bulkBar');
+  if (bulkBar) bulkBar.style.display = 'none';
+
+  const dayVisitNote = document.getElementById('dayVisitNote');
+  if (dayVisitNote) dayVisitNote.style.display = 'none';
+
+  document.querySelectorAll('.row-check').forEach(checkbox => {
+    checkbox.checked = false;
+  });
+  document.querySelectorAll('.row-check-all').forEach(checkbox => {
+    checkbox.checked = false;
+    checkbox.indeterminate = false;
+  });
+}
+
 
 
 // 切换后台记录分类
@@ -687,6 +888,9 @@ function switchRecordTab(type) {
   const visitTable = document.getElementById('visitTable');
   const guestbookTable = document.getElementById('guestbookTable');
   const weekendTable = document.getElementById('weekendTable');
+  const dayTable = document.getElementById('dayTable');
+  const bulkBar = document.getElementById('bulkBar');
+  const dayVisitNote = document.getElementById('dayVisitNote');
 
   // 隐藏所有表格
   dateTable.style.display = 'none';
@@ -694,6 +898,16 @@ function switchRecordTab(type) {
   visitTable.style.display = 'none';
   guestbookTable.style.display = 'none';
   weekendTable.style.display = 'none';
+  if (dayTable) dayTable.style.display = 'none';
+  if (dayVisitNote) dayVisitNote.style.display = 'none';
+  if (bulkBar) bulkBar.style.display = 'flex';
+
+  // 更新分类标签高亮
+  document.querySelectorAll('.tab-btn').forEach(button => {
+    button.classList.toggle('active', button.dataset.tab === type);
+  });
+
+  updateBulkUI();
 
   // 根据分类显示对应表格
   if (type === 'date') {
@@ -721,6 +935,12 @@ function switchRecordTab(type) {
     weekendTable.style.display = 'table';
     loadWeekendRecords();
 
+  } else if (type === 'day') {
+
+    if (dayTable) dayTable.style.display = 'table';
+    if (dayVisitNote) dayVisitNote.style.display = 'block';
+    loadDayRecords();
+
   }
 
 }
@@ -743,15 +963,18 @@ async function loadCareRecords() {
     });
 
     const records = result.records || [];
+    document.getElementById('total').textContent = records.length;
 
     if (records.length === 0) {
       status.textContent = '目前还没有归家关怀回复';
       body.innerHTML = '';
+      updateBulkUI();
       return;
     }
 
     body.innerHTML = records.map(record => `
       <tr>
+        <td><input type="checkbox" class="row-check" value="${Number(record.id)}" aria-label="选择记录 ${escapeHTML(record.id)}"></td>
         <td>${escapeHTML(record.id)}</td>
         <td>${escapeHTML(record.arrival)}</td>
         <td>${escapeHTML(record.feeling)}</td>
@@ -771,6 +994,7 @@ async function loadCareRecords() {
 
     status.textContent = '';
     table.style.display = 'table';
+    updateBulkUI();
 
   } catch (error) {
 
@@ -798,15 +1022,18 @@ async function loadVisitRecords() {
     });
 
     const records = result.records || [];
+    document.getElementById('total').textContent = records.length;
 
     if (records.length === 0) {
       status.textContent = '目前还没有访客访问记录';
       body.innerHTML = '';
+      updateBulkUI();
       return;
     }
 
     body.innerHTML = records.map(record => `
       <tr>
+        <td><input type="checkbox" class="row-check" value="${Number(record.id)}" aria-label="选择记录 ${escapeHTML(record.id)}"></td>
         <td>${escapeHTML(record.id)}</td>
         <td>${escapeHTML(record.ip_address)}</td>
         <td>${escapeHTML(record.device_type)}</td>
@@ -827,6 +1054,7 @@ async function loadVisitRecords() {
 
     status.textContent = '';
     table.style.display = 'table';
+    updateBulkUI();
 
   } catch (error) {
 
@@ -850,10 +1078,12 @@ async function loadWeekendRecords() {
   try {
     const result = await request({ action: 'weekendAdminList', token });
     const records = result.records || [];
+    document.getElementById('total').textContent = records.length;
 
     if (!records.length) {
       body.innerHTML = '';
       status.textContent = '目前还没有周末手账提交';
+      updateBulkUI();
       return;
     }
 
@@ -867,6 +1097,7 @@ async function loadWeekendRecords() {
     body.innerHTML = records.map(record => {
       const content = record.content || {};
       return `<tr>
+        <td><input type="checkbox" class="row-check" value="${Number(record.id)}" aria-label="选择记录 ${escapeHTML(record.id)}"></td>
         <td>${escapeHTML(record.id)}</td>
         <td style="min-width:220px;white-space:normal">${daySummary(content.saturday)}</td>
         <td style="min-width:220px;white-space:normal">${daySummary(content.sunday)}</td>
@@ -877,6 +1108,7 @@ async function loadWeekendRecords() {
 
     status.textContent = `共 ${records.length} 条周末手账记录（最多100条）`;
     table.style.display = 'table';
+    updateBulkUI();
   } catch (error) {
     status.textContent = '周末手账读取失败：' + error.message;
     handleAuthError(error);
@@ -896,13 +1128,281 @@ async function deleteWeekendRecord(id) {
   }
 }
 
+// 加载“我的一天”记录
+async function loadDayRecords() {
+
+  const status = document.getElementById('recordStatus');
+  const table = document.getElementById('dayTable');
+  const body = document.getElementById('dayRecordBody');
+
+  if (!table || !body) return;
+
+  status.textContent = '正在加载“我的一天”...';
+  table.style.display = 'none';
+
+  try {
+
+    const result = await request({
+      action: 'dayAdminList',
+      token
+    });
+
+    const records = result.records || [];
+    document.getElementById('total').textContent = records.length;
+
+    if (!records.length) {
+      body.innerHTML = '';
+      status.textContent = '目前还没有“我的一天”记录';
+      updateBulkUI();
+      return;
+    }
+
+    const moodLabels = ['😫 累瘫', '😐 平平', '🙂 还行', '😄 开心', '🤩 超棒'];
+
+    const stars = (value) => {
+      const count = Math.max(0, Math.min(5, Number(value) || 0));
+      return '★'.repeat(count) + '☆'.repeat(5 - count);
+    };
+
+    body.innerHTML = records.map(record => {
+      const highlights = Array.isArray(record.highlights) ? record.highlights : [];
+      const tags = Array.isArray(record.tags) ? record.tags : [];
+
+      return `<tr>
+        <td><input type="checkbox" class="row-check" value="${Number(record.id)}" aria-label="选择记录 ${escapeHTML(record.id)}"></td>
+        <td class="nowrap">${escapeHTML(record.id)}</td>
+        <td style="min-width:105px">
+          <span class="nowrap">${escapeHTML(record.record_date)}</span>
+          <br><small>${escapeHTML(record.nickname || '匿名星球居民')}</small>
+        </td>
+        <td style="min-width:115px">
+          <span class="nowrap">${escapeHTML(moodLabels[Number(record.mood)] || '🙂 还行')}</span>
+          <br><small>${escapeHTML(record.weather || '未记录')} · ${stars(record.rating)}</small>
+        </td>
+        <td style="min-width:200px;white-space:normal">${highlights.length ? highlights.map(item => `✦ ${escapeHTML(item)}`).join('<br>') : '—'}</td>
+        <td style="min-width:155px;white-space:pre-wrap">${escapeHTML(record.joys || '—')}</td>
+        <td style="min-width:140px;white-space:pre-wrap">${escapeHTML(record.tomorrow || '—')}</td>
+        <td style="min-width:120px;white-space:normal">${tags.length ? tags.map(tag => `<span class="day-tag">${escapeHTML(tag)}</span>`).join('') : '—'}</td>
+        <td class="nowrap" style="min-width:140px">${escapeHTML(formatDate(record.submitted_at))}</td>
+        <td class="nowrap">
+          <button class="danger" onclick="deleteDayRecord(${Number(record.id)})">
+            删除
+          </button>
+        </td>
+      </tr>`;
+    }).join('');
+
+    status.textContent = `共 ${records.length} 条“我的一天”记录（最多100条）`;
+    table.style.display = 'table';
+    updateBulkUI();
+
+  } catch (error) {
+
+    status.textContent = '“我的一天”记录读取失败：' + error.message;
+    updateBulkUI();
+    handleAuthError(error);
+
+  }
+}
+
+// 删除“我的一天”记录
+async function deleteDayRecord(id) {
+
+  if (!confirm('确定删除这条“我的一天”记录吗？删除后无法恢复。')) return;
+
+  try {
+    const result = await request({
+      action: 'dayAdminDelete',
+      token,
+      id
+    });
+
+    alert(result.message || '删除成功');
+    await loadDayRecords();
+
+  } catch (error) {
+    alert('删除失败：' + error.message);
+    handleAuthError(error);
+  }
+}
+
+// 后台各记录分类对应的表格、表体
+const BULK_TABS = {
+  date: { tableId: 'recordTable', bodyId: 'recordBody', label: '约会邀请' },
+  care: { tableId: 'careTable', bodyId: 'careRecordBody', label: '归家关怀回复' },
+  visit: { tableId: 'visitTable', bodyId: 'visitRecordBody', label: '访客访问记录' },
+  guestbook: { tableId: 'guestbookTable', bodyId: 'guestbookRecordBody', label: '访客留言' },
+  weekend: { tableId: 'weekendTable', bodyId: 'weekendRecordBody', label: '周末手账' },
+  day: { tableId: 'dayTable', bodyId: 'dayRecordBody', label: '我的一天' }
+};
+
+function getBulkConfig() {
+  return BULK_TABS[currentRecordTab] || null;
+}
+
+function getSelectedIds() {
+  const config = getBulkConfig();
+  if (!config) return [];
+  const body = document.getElementById(config.bodyId);
+  if (!body) return [];
+  return Array.from(body.querySelectorAll('.row-check:checked'))
+    .map(checkbox => Number(checkbox.value))
+    .filter(id => Number.isSafeInteger(id) && id > 0);
+}
+
+// 更新批量操作栏和全选框状态
+function updateBulkUI() {
+  const config = getBulkConfig();
+  const bar = document.getElementById('bulkBar');
+  const count = document.getElementById('selectedCount');
+  const deleteBtn = document.getElementById('bulkDeleteBtn');
+  const emailBtn = document.getElementById('dayEmailTestBtn');
+  const emailStatus = document.getElementById('dayEmailStatus');
+
+  if (!config) {
+    if (bar) bar.style.display = 'none';
+    return;
+  }
+
+  const body = document.getElementById(config.bodyId);
+  const checkboxes = body ? body.querySelectorAll('.row-check') : [];
+  const selected = body ? body.querySelectorAll('.row-check:checked') : [];
+  const ids = getSelectedIds();
+  const selectAll = document.querySelector(`#${config.tableId} thead .row-check-all`);
+
+  if (count) count.textContent = String(ids.length);
+  if (deleteBtn) deleteBtn.disabled = ids.length === 0;
+  if (bar) bar.style.display = 'flex';
+
+  if (selectAll) {
+    selectAll.checked = checkboxes.length > 0 && selected.length === checkboxes.length;
+    selectAll.indeterminate = selected.length > 0 && selected.length < checkboxes.length;
+  }
+
+  if (emailBtn) emailBtn.style.display = currentRecordTab === 'day' ? 'inline-flex' : 'none';
+  if (emailStatus) emailStatus.style.display = currentRecordTab === 'day' ? 'inline' : 'none';
+}
+
+// 取消当前分类的勾选
+function clearBulkSelection() {
+  const config = getBulkConfig();
+
+  if (config) {
+    const body = document.getElementById(config.bodyId);
+    if (body) {
+      body.querySelectorAll('.row-check').forEach(checkbox => {
+        checkbox.checked = false;
+      });
+    }
+
+    const selectAll = document.querySelector(`#${config.tableId} thead .row-check-all`);
+    if (selectAll) {
+      selectAll.checked = false;
+      selectAll.indeterminate = false;
+    }
+  }
+
+  updateBulkUI();
+}
+
+// 重新加载当前分类
+function reloadCurrentTab() {
+  const loaders = {
+    date: loadRecords,
+    care: loadCareRecords,
+    visit: loadVisitRecords,
+    guestbook: loadGuestbookRecords,
+    weekend: loadWeekendRecords,
+    day: loadDayRecords
+  };
+
+  const loader = loaders[currentRecordTab];
+  return loader ? loader() : Promise.resolve();
+}
+
+// 批量删除当前分类的选中记录
+async function deleteSelectedBatch() {
+  const config = getBulkConfig();
+  const ids = getSelectedIds();
+
+  if (!config || !ids.length) {
+    alert('请先勾选要删除的记录');
+    return;
+  }
+
+  if (!confirm(`确定删除选中的 ${ids.length} 条「${config.label}」记录吗？删除后无法恢复。`)) {
+    return;
+  }
+
+  const deleteBtn = document.getElementById('bulkDeleteBtn');
+  if (deleteBtn) {
+    deleteBtn.disabled = true;
+    deleteBtn.textContent = '正在删除...';
+  }
+
+  try {
+    const result = await request({
+      action: 'adminBatchDelete',
+      token,
+      type: currentRecordTab,
+      ids
+    });
+
+    alert(result.message || `已删除 ${ids.length} 条记录`);
+    await reloadCurrentTab();
+
+  } catch (error) {
+    alert('批量删除失败：' + error.message);
+    handleAuthError(error);
+
+  } finally {
+    if (deleteBtn) deleteBtn.textContent = '批量删除选中记录';
+    updateBulkUI();
+  }
+}
+
+// 发送测试邮件，确认邮件通知配置
+async function testDayEmail() {
+  const button = document.getElementById('dayEmailTestBtn');
+  const status = document.getElementById('dayEmailStatus');
+
+  if (button) {
+    button.disabled = true;
+    button.textContent = '正在发送...';
+  }
+  if (status) status.textContent = '';
+
+  try {
+    const result = await request({
+      action: 'dayAdminEmailTest',
+      token
+    });
+
+    const message = result.message || '测试邮件已发送';
+    if (status) status.textContent = message;
+    alert(message);
+
+  } catch (error) {
+    const message = '测试邮件发送失败：' + error.message;
+    if (status) status.textContent = message;
+    alert(message);
+    handleAuthError(error);
+
+  } finally {
+    if (button) {
+      button.disabled = false;
+      button.textContent = '📧 测试邮件通知';
+    }
+  }
+}
+
 // 加载访客留言
 async function loadGuestbookRecords() {
 
   const table = document.getElementById('guestbookTable');
   const body = document.getElementById('guestbookRecordBody');
 
-  body.innerHTML = '<tr><td colspan="7">正在加载留言...</td></tr>';
+  body.innerHTML = '<tr><td colspan="8">正在加载留言...</td></tr>';
   table.style.display = 'table';
 
   try {
@@ -916,13 +1416,17 @@ async function loadGuestbookRecords() {
       throw new Error('留言数据格式不正确');
     }
 
+    document.getElementById('total').textContent = result.records.length;
+
     if (result.records.length === 0) {
-      body.innerHTML = '<tr><td colspan="7">目前还没有访客留言。</td></tr>';
+      body.innerHTML = '<tr><td colspan="8">目前还没有访客留言。</td></tr>';
+      updateBulkUI();
       return;
     }
 
     body.innerHTML = result.records.map(record => `
       <tr>
+        <td><input type="checkbox" class="row-check" value="${Number(record.id)}" aria-label="选择记录 ${escapeHTML(record.id)}"></td>
         <td>${escapeHTML(record.id)}</td>
         <td>${escapeHTML(record.nickname)}</td>
         <td>${escapeHTML(record.category)}</td>
@@ -941,14 +1445,16 @@ async function loadGuestbookRecords() {
         </td>
       </tr>
     `).join('');
+    updateBulkUI();
 
   } catch (error) {
 
     body.innerHTML = `
       <tr>
-        <td colspan="7">加载失败：${escapeHTML(error.message)}</td>
+        <td colspan="8">加载失败：${escapeHTML(error.message)}</td>
       </tr>
     `;
+    updateBulkUI();
 
   }
 }
@@ -1294,6 +1800,8 @@ async function refreshDashboard() {
     recordTask = loadGuestbookRecords();
   } else if (currentRecordTab === 'weekend') {
     recordTask = loadWeekendRecords();
+  } else if (currentRecordTab === 'day') {
+    recordTask = loadDayRecords();
   }
 
   await Promise.all([
@@ -1376,6 +1884,8 @@ function logout() {
 
   token = '';
 
+  resetRecordTables();
+
   submissionEnabled = null;
   careSubmissionEnabled = null;
 
@@ -1410,6 +1920,29 @@ function logout() {
 }
 
 
+// 批量选择事件：所有记录表格共用
+document.addEventListener('change', function (event) {
+  const target = event.target;
+
+  if (target.classList.contains('row-check-all')) {
+    const table = target.closest('table');
+
+    if (table) {
+      table.querySelectorAll('tbody .row-check').forEach(checkbox => {
+        checkbox.checked = target.checked;
+      });
+    }
+
+    updateBulkUI();
+    return;
+  }
+
+  if (target.classList.contains('row-check')) {
+    updateBulkUI();
+  }
+});
+
+
 // 页面刷新后恢复登录
 if (token) {
 
@@ -1417,10 +1950,7 @@ if (token) {
 
   document.getElementById('dashboard').style.display = 'block';
 
-  currentRecordTab = 'date';
-
-  document.getElementById('recordTable').style.display = 'table';
-  document.getElementById('careTable').style.display = 'none';
+  resetRecordTables();
 
   Promise.all([
     loadRecords(),
