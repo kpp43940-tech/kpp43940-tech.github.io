@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f7ecdc">
+<meta name="description" content="记录我的一天：把今天的心情、天气、高光和小确幸，装进一张只属于今天的小卡片里。">
+<title>记录我的一天 · 今日份的小宇宙</title>
+<style>
+  :root {
+    --paper: #fffaf0;
+    --paper-deep: #fdf0dc;
+    --ink: #3b2f27;
+    --ink-soft: #6e5a4b;
+    --muted: #9a8473;
+    --coral: #ec6a4c;
+    --coral-deep: #c94f34;
+    --teal: #2f9e8f;
+    --teal-deep: #22796d;
+    --mustard: #f2b134;
+    --lav: #8b7bd8;
+    --line: #e8d7c1;
+    --shadow: 0 18px 50px rgba(94, 66, 43, 0.13);
+    --radius: 26px;
+  }
+
+  * { box-sizing: border-box; }
+
+  [hidden] { display: none !important; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+    color: var(--ink);
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(circle at 12% 14%, rgba(242, 177, 52, 0.18), transparent 24%),
+      radial-gradient(circle at 88% 8%, rgba(139, 123, 216, 0.16), transparent 22%),
+      radial-gradient(circle at 80% 84%, rgba(47, 158, 143, 0.13), transparent 26%),
+      radial-gradient(rgba(59, 47, 39, 0.055) 1px, transparent 1px),
+      #f7ecdc;
+    background-size: auto, auto, auto, 22px 22px, auto;
+    padding: 0 16px calc(40px + env(safe-area-inset-bottom, 0px));
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  a { color: inherit; }
+
+  .bg-deco {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .deco {
+    position: absolute;
+    opacity: 0.6;
+    animation: floaty 6s ease-in-out infinite;
+    user-select: none;
+  }
+  .deco.d1 { top: 9%; left: 4%; font-size: 42px; }
+  .deco.d2 { top: 18%; right: 5%; font-size: 34px; animation-delay: 1.4s; }
+  .deco.d3 { top: 48%; left: 2%; font-size: 30px; animation-delay: 2.2s; }
+  .deco.d4 { top: 62%; right: 3%; font-size: 38px; animation-delay: 0.8s; }
+  .deco.d5 { top: 82%; left: 8%; font-size: 30px; animation-delay: 3s; }
+
+  @keyframes floaty {
+    0%, 100% { transform: translateY(0) rotate(-6deg); }
+    50% { transform: translateY(-16px) rotate(7deg); }
+  }
+
+  .hero {
+    position: relative;
+    z-index: 1;
+    width: min(1120px, 100%);
+    margin: 26px auto 0;
+    padding: clamp(22px, 4vw, 42px) clamp(18px, 4vw, 44px);
+    border: 1.5px solid var(--line);
+    border-radius: 34px;
+    background:
+      linear-gradient(120deg, rgba(255, 250, 240, 0.96), rgba(255, 246, 235, 0.9)),
+      var(--paper);
+    box-shadow: var(--shadow);
+  }
+
+  .hero::before {
+    content: "";
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    width: 150px;
+    height: 26px;
+    transform: translateX(-50%) rotate(-2deg);
+    background: rgba(242, 177, 52, 0.28);
+    border-radius: 3px;
+  }
+
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px;
+    border: 1px dashed rgba(59, 47, 39, 0.25);
+    border-radius: 999px;
+    color: var(--ink-soft);
+    font-size: 11px;
+    letter-spacing: 1.6px;
+    font-weight: 700;
+  }
+
+  .hero-date {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+  }
+
+  .hero h1 {
+    margin: 18px 0 10px;
+    font-size: clamp(38px, 7.5vw, 78px);
+    line-height: 1.05;
+    letter-spacing: -1px;
+    font-weight: 900;
+  }
+
+  .hero h1 .hl {
+    position: relative;
+    z-index: 0;
+    display: inline-block;
+    color: var(--coral);
+    margin-right: 6px;
+  }
+
+  .hero h1 .hl::after {
+    content: "";
+    position: absolute;
+    left: 2%;
+    right: 1%;
+    bottom: 4px;
+    height: 12px;
+    background: rgba(242, 177, 52, 0.42);
+    border-radius: 999px;
+    z-index: -1;
+    transform: rotate(-1.5deg);
+  }
+
+  .hero-sub {
+    max-width: 560px;
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: clamp(14px, 2vw, 16px);
+    line-height: 1.9;
+  }
+
+  .hero-stickers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .sticker {
+    display: inline-block;
+    padding: 7px 13px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    background: #fff5e5;
+    border: 1px solid var(--line);
+    transform: rotate(-1deg);
+  }
+  .sticker.s1 { color: var(--teal-deep); background: #eafaf5; transform: rotate(1.4deg); }
+  .sticker.s3 { color: var(--coral-deep); background: #ffece5; transform: rotate(-2deg); }
+
+  .layout {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    align-items: start;
+    gap: 28px;
+    width: min(1120px, 100%);
+    margin: 28px auto 0;
+  }
+
+  .form-card {
+    padding: clamp(18px, 3.4vw, 34px);
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+    background: rgba(255, 250, 240, 0.94);
+    box-shadow: var(--shadow);
+  }
+
+  .panel {
+    padding: 6px 0 24px;
+    border-bottom: 1.5px dashed var(--line);
+    margin-bottom: 24px;
+  }
+
+  .panel:last-of-type { border-bottom: 0; margin-bottom: 10px; }
+
+  .panel-head {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .step {
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    flex: 0 0 auto;
+    border-radius: 9px;
+    background: var(--ink);
+    color: #fff8ec;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    transform: rotate(-3deg);
+  }
+
+  .panel-head h2 {
+    margin: 0;
+    font-size: clamp(18px, 2.6vw, 22px);
+    line-height: 1.35;
+    letter-spacing: -0.2px;
+  }
+
+  .panel-note {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    background: #fff4e3;
+    border-radius: 999px;
+    padding: 4px 9px;
+  }
+
+  .panel-help {
+    margin: -4px 0 14px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .mood-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .mood-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 82px;
+    padding: 9px 4px;
+    border: 2px solid transparent;
+    border-radius: 18px;
+    background: #fff6e8;
+    color: var(--ink-soft);
+    box-shadow: inset 0 0 0 1px rgba(232, 215, 193, 0.7);
+    transition: transform 0.18s, background 0.18s, border-color 0.18s, box-shadow 0.18s;
+  }
+
+  .mood-btn .mood-emoji {
+    font-size: clamp(25px, 4.4vw, 34px);
+    line-height: 1;
+    transition: transform 0.18s;
+  }
+
+  .mood-btn .mood-name { font-size: 12px; font-weight: 700; }
+
+  .mood-btn:hover { transform: translateY(-2px); }
+
+  .mood-btn.is-on {
+    border-color: var(--coral);
+    background: #ffe8dd;
+    color: var(--coral-deep);
+    box-shadow: 0 6px 0 rgba(236, 106, 76, 0.16);
+    transform: translateY(-2px) scale(1.02);
+  }
+
+  .mood-btn.is-on .mood-emoji { transform: scale(1.12) rotate(-4deg); }
+
+  .sub-label {
+    margin: 20px 0 10px;
+    color: var(--ink-soft);
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chip {
+    min-height: 40px;
+    padding: 8px 13px;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    background: #fffaf1;
+    color: var(--ink-soft);
+    font-size: 13px;
+    font-weight: 700;
+    transition: transform 0.16s, background 0.16s, color 0.16s, border-color 0.16s;
+  }
+
+  .chip:hover { transform: translateY(-1px); }
+
+  .chip.is-on {
+    border-color: var(--teal);
+    background: var(--teal);
+    color: #fff;
+    box-shadow: 0 4px 0 rgba(47, 158, 143, 0.2);
+  }
+
+  .highlight-list { display: grid; gap: 9px; }
+
+  .highlight-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .highlight-bullet {
+    color: var(--mustard);
+    font-size: 18px;
+    line-height: 1;
+    text-shadow: 0 1px 0 #fff;
+  }
+
+  .highlight-input,
+  .field input,
+  .custom-tag-row input {
+    width: 100%;
+    min-width: 0;
+    border: 1.5px solid var(--line);
+    border-radius: 13px;
+    background: #fffdf8;
+    padding: 12px 13px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.16s, box-shadow 0.16s;
+  }
+
+  .highlight-input:focus,
+  .field input:focus,
+  .custom-tag-row input:focus,
+  textarea:focus {
+    border-color: var(--coral);
+    box-shadow: 0 0 0 4px rgba(236, 106, 76, 0.12);
+  }
+
+  .remove-highlight {
+    width: 38px;
+    height: 38px;
+    border: 1.5px solid var(--line);
+    border-radius: 50%;
+    background: #fff6e8;
+    color: var(--muted);
+    font-size: 20px;
+    line-height: 1;
+    transition: background 0.16s, color 0.16s;
+  }
+
+  .remove-highlight:hover { background: #ffe4dc; color: var(--coral-deep); }
+
+  .add-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 12px;
+    min-height: 42px;
+    padding: 9px 15px;
+    border: 1.5px dashed rgba(59, 47, 39, 0.28);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 13px;
+    font-weight: 800;
+    transition: background 0.16s, border-color 0.16s;
+  }
+
+  .add-btn:hover { background: #fff3e2; border-color: var(--coral); }
+
+  textarea {
+    display: block;
+    width: 100%;
+    min-height: 92px;
+    border: 1.5px solid var(--line);
+    border-radius: 15px;
+    background: #fffdf8;
+    padding: 13px;
+    font-size: 14px;
+    line-height: 1.75;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.16s, box-shadow 0.16s;
+  }
+
+  textarea::placeholder,
+  input::placeholder { color: #b9a793; }
+
+  .counter {
+    margin-top: 7px;
+    text-align: right;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+  }
+
+  .rating-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .star {
+    width: 46px;
+    height: 46px;
+    border: 0;
+    background: transparent;
+    color: #ddcbb6;
+    font-size: 34px;
+    line-height: 1;
+    padding: 0;
+    transition: transform 0.16s, color 0.16s, text-shadow 0.16s;
+  }
+
+  .star:hover { transform: translateY(-2px) scale(1.08); }
+
+  .star.is-on {
+    color: var(--mustard);
+    text-shadow: 0 3px 0 rgba(201, 79, 52, 0.14);
+    transform: scale(1.06);
+  }
+
+  .rating-text {
+    margin: 10px 0 0;
+    color: var(--coral-deep);
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .tag-row .chip.is-on {
+    border-color: var(--lav);
+    background: var(--lav);
+    box-shadow: 0 4px 0 rgba(139, 123, 216, 0.2);
+  }
+
+  .custom-tag-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .mini-btn {
+    min-height: 44px;
+    padding: 0 17px;
+    border: 1.5px solid var(--line);
+    border-radius: 13px;
+    background: #fff3e2;
+    color: var(--ink-soft);
+    font-size: 13px;
+    font-weight: 800;
+    transition: background 0.16s;
+  }
+
+  .mini-btn:hover { background: #ffe8d3; }
+
+  .custom-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 10px;
+  }
+
+  .custom-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 9px 7px 12px;
+    border: 1.5px solid rgba(139, 123, 216, 0.35);
+    border-radius: 999px;
+    background: #f2efff;
+    color: #6756bd;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .custom-tag button {
+    width: 22px;
+    height: 22px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(139, 123, 216, 0.16);
+    color: #6756bd;
+    font-size: 14px;
+    line-height: 1;
+  }
+
+  .sign-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .field { display: grid; gap: 7px; }
+  .field > span { color: var(--ink-soft); font-size: 12px; font-weight: 800; }
+
+  input[type="date"] { min-height: 46px; }
+
+  .submit-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 58px;
+    margin-top: 4px;
+    border: 0;
+    border-radius: 18px;
+    background: linear-gradient(120deg, var(--coral), #f08a4b 55%, var(--mustard));
+    color: #fffdf8;
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    box-shadow: 0 8px 0 var(--coral-deep), 0 18px 28px rgba(201, 79, 52, 0.2);
+    transition: transform 0.16s, box-shadow 0.16s, opacity 0.16s;
+  }
+
+  .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 0 var(--coral-deep), 0 22px 32px rgba(201, 79, 52, 0.24); }
+  .submit-btn:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--coral-deep); }
+  .submit-btn:disabled { opacity: 0.7; cursor: wait; transform: none; }
+
+  .submit-btn .submit-spark { font-size: 20px; }
+
+  .form-note {
+    margin: 14px 0 0;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  .form-status {
+    min-height: 22px;
+    margin-top: 8px;
+    text-align: center;
+    color: var(--coral-deep);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.6;
+  }
+
+  .preview-column {
+    position: sticky;
+    top: 22px;
+  }
+
+  .preview-toggle { display: none; }
+
+  .preview-caption {
+    margin: 0 0 10px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-align: center;
+  }
+
+  .day-card {
+    position: relative;
+    width: 100%;
+    max-width: 430px;
+    margin: 0 auto;
+    padding: 26px 22px 20px;
+    border: 1.5px solid var(--ink);
+    border-radius: 8px 8px 14px 14px;
+    background:
+      linear-gradient(180deg, rgba(255, 253, 247, 0.98), rgba(255, 249, 238, 0.98)),
+      var(--paper);
+    box-shadow: 9px 10px 0 rgba(59, 47, 39, 0.1);
+    transform: rotate(-0.8deg);
+    overflow: hidden;
+  }
+
+  .card-tape {
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    width: 108px;
+    height: 23px;
+    transform: translateX(-50%) rotate(1.6deg);
+    background: rgba(47, 158, 143, 0.2);
+    border-left: 1px dashed rgba(47, 158, 143, 0.35);
+    border-right: 1px dashed rgba(47, 158, 143, 0.35);
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 13px;
+    border-bottom: 1.5px dashed var(--line);
+  }
+
+  .card-eyebrow {
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 1.7px;
+  }
+
+  .card-date {
+    color: var(--ink-soft);
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+  }
+
+  .card-mood {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 0 16px;
+  }
+
+  .card-emoji {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    border-radius: 18px;
+    background: #fff0df;
+    font-size: 32px;
+    line-height: 1;
+    transform: rotate(-4deg);
+  }
+
+  .card-mood-label {
+    font-size: 19px;
+    font-weight: 900;
+    letter-spacing: -0.2px;
+  }
+
+  .card-weather {
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .card-stars {
+    color: var(--mustard);
+    font-size: 13px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+
+  .card-rule {
+    border-top: 1.5px dashed var(--line);
+  }
+
+  .card-block { padding-top: 14px; }
+
+  .card-label {
+    margin-bottom: 6px;
+    color: var(--coral-deep);
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1.4px;
+  }
+
+  .card-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 5px;
+  }
+
+  .card-list li {
+    position: relative;
+    padding-left: 16px;
+    font-size: 13px;
+    line-height: 1.6;
+    font-weight: 700;
+    word-break: break-word;
+  }
+
+  .card-list li::before {
+    content: "✦";
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--mustard);
+    font-size: 11px;
+  }
+
+  .card-list li.is-muted,
+  .card-text.is-muted { color: #c0ad99; font-weight: 500; }
+
+  .card-list li.is-muted::before { color: #ddcbb6; }
+
+  .card-text {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.75;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding-top: 14px;
+  }
+
+  .card-tag {
+    display: inline-block;
+    padding: 3px 8px;
+    border: 1px solid rgba(139, 123, 216, 0.3);
+    border-radius: 999px;
+    background: #f4f1ff;
+    color: #6857bd;
+    font-size: 10px;
+    font-weight: 800;
+  }
+
+  .card-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 16px;
+    padding-top: 13px;
+    border-top: 1.5px dashed var(--line);
+  }
+
+  .card-name {
+    color: var(--ink-soft);
+    font-size: 12px;
+    font-weight: 900;
+    word-break: break-word;
+  }
+
+  .card-stamp {
+    flex: 0 0 auto;
+    padding: 4px 7px;
+    border: 2px solid rgba(201, 79, 52, 0.7);
+    border-radius: 5px;
+    color: var(--coral-deep);
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    transform: rotate(-7deg);
+    opacity: 0.8;
+  }
+
+  .quote-card {
+    position: relative;
+    max-width: 430px;
+    margin: 20px auto 0;
+    padding: 16px 18px 16px 26px;
+    border: 1.5px dashed rgba(47, 158, 143, 0.45);
+    border-radius: 18px;
+    background: rgba(234, 250, 245, 0.7);
+    transform: rotate(0.7deg);
+  }
+
+  .quote-mark {
+    position: absolute;
+    left: 8px;
+    top: 3px;
+    color: rgba(47, 158, 143, 0.5);
+    font-size: 30px;
+    font-family: Georgia, serif;
+    line-height: 1;
+  }
+
+  .quote-card p {
+    margin: 0;
+    color: var(--teal-deep);
+    font-size: 12px;
+    line-height: 1.8;
+    font-weight: 700;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    z-index: 60;
+    max-width: calc(100vw - 40px);
+    padding: 11px 18px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff8ec;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 14px);
+    transition: opacity 0.25s, transform 0.25s;
+    box-shadow: 0 12px 30px rgba(59, 47, 39, 0.28);
+  }
+
+  .toast.is-show { opacity: 1; transform: translate(-50%, 0); }
+
+  .success-view {
+    position: relative;
+    z-index: 1;
+    width: min(760px, 100%);
+    margin: 28px auto 0;
+    animation: pop-in 0.45s ease both;
+  }
+
+  @keyframes pop-in {
+    from { opacity: 0; transform: translateY(18px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .success-card {
+    padding: clamp(20px, 4vw, 38px);
+    border: 1.5px solid var(--line);
+    border-radius: 30px;
+    background: rgba(255, 250, 240, 0.96);
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+
+  .success-pill {
+    display: inline-block;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff8ec;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 2px;
+  }
+
+  .success-emoji {
+    display: block;
+    margin: 16px 0 4px;
+    font-size: 52px;
+    animation: bob 2.4s ease-in-out infinite;
+  }
+
+  @keyframes bob {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-9px) rotate(3deg); }
+  }
+
+  .success-card h2 {
+    margin: 6px 0 8px;
+    font-size: clamp(24px, 4.6vw, 36px);
+    letter-spacing: -0.6px;
+  }
+
+  .success-card > p,
+  .success-text {
+    margin: 0 auto 22px;
+    max-width: 520px;
+    color: var(--ink-soft);
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  .success-card-slot .day-card {
+    max-width: 430px;
+    transform: none;
+    text-align: left;
+    margin-top: 8px;
+  }
+
+  .success-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 11px;
+    margin-top: 26px;
+  }
+
+  .primary-btn,
+  .ghost-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 11px 24px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 900;
+    text-decoration: none;
+    transition: transform 0.16s, background 0.16s;
+  }
+
+  .primary-btn {
+    border: 0;
+    background: var(--coral);
+    color: #fff;
+    box-shadow: 0 5px 0 var(--coral-deep);
+  }
+
+  .primary-btn:hover { transform: translateY(-2px); }
+
+  .ghost-btn {
+    border: 1.5px solid var(--line);
+    background: #fffaf0;
+    color: var(--ink-soft);
+  }
+
+  .ghost-btn:hover { background: #fff0df; }
+
+  .confetti {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .confetti-piece {
+    position: absolute;
+    top: -20px;
+    width: 9px;
+    height: 14px;
+    border-radius: 2px;
+    opacity: 0.95;
+    animation-name: confetti-fall;
+    animation-timing-function: cubic-bezier(0.18, 0.7, 0.3, 1);
+    animation-fill-mode: forwards;
+  }
+
+  @keyframes confetti-fall {
+    to {
+      transform: translate(var(--drift, 0), 110vh) rotate(760deg);
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 980px) {
+    .layout {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .preview-column { order: -1; position: static; }
+
+    .preview-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 17px;
+      border: 1.5px dashed rgba(59, 47, 39, 0.28);
+      border-radius: 16px;
+      background: rgba(255, 250, 240, 0.9);
+      color: var(--ink-soft);
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .preview-toggle .preview-chevron {
+      display: inline-block;
+      color: var(--muted);
+      font-size: 18px;
+      transition: transform 0.2s;
+    }
+
+    .preview-column.is-open .preview-toggle .preview-chevron { transform: rotate(180deg); }
+
+    .preview-body { display: none; padding-top: 16px; }
+
+    .preview-column.is-open .preview-body {
+      display: block;
+      animation: pop-in 0.28s ease both;
+    }
+
+    .preview-caption { display: none; }
+
+    .day-card { max-width: 520px; }
+    .quote-card { max-width: 520px; }
+
+    .success-view { margin-top: 18px; }
+  }
+
+  @media (max-width: 600px) {
+    body { padding-left: 11px; padding-right: 11px; }
+
+    .hero { margin-top: 14px; border-radius: 26px; }
+    .hero::before { width: 110px; top: -9px; height: 20px; }
+    .hero h1 { margin-top: 14px; }
+    .hero-sub { line-height: 1.75; }
+    .hero-stickers { gap: 7px; margin-top: 15px; }
+    .sticker { font-size: 11px; padding: 6px 10px; }
+
+    .form-card { padding: 17px 14px; border-radius: 22px; }
+    .panel { padding-bottom: 20px; margin-bottom: 20px; }
+    .panel-head { gap: 8px; }
+    .step { width: 27px; height: 27px; font-size: 11px; }
+    .panel-note { font-size: 10px; }
+
+    .mood-grid { gap: 6px; }
+    .mood-btn { min-height: 72px; border-radius: 15px; padding: 7px 2px; }
+    .mood-btn .mood-name { font-size: 11px; }
+
+    .chip { min-height: 38px; padding: 7px 11px; font-size: 12px; }
+    .highlight-input, .field input, .custom-tag-row input { padding: 11px; font-size: 15px; }
+
+    .star { width: 42px; height: 42px; font-size: 31px; }
+
+    .sign-grid { grid-template-columns: 1fr; }
+
+    .submit-btn { min-height: 56px; font-size: 16px; border-radius: 16px; }
+
+    .card-mood { grid-template-columns: auto minmax(0, 1fr); }
+    .card-stars { grid-column: 1 / -1; padding-top: 2px; }
+
+    .success-card { padding: 22px 14px; border-radius: 24px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  :focus-visible {
+    outline: 3px solid rgba(47, 158, 143, 0.55);
+    outline-offset: 2px;
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-deco" aria-hidden="true">
+  <span class="deco d1">☁️</span>
+  <span class="deco d2">✶</span>
+  <span class="deco d3">🌼</span>
+  <span class="deco d4">🪁</span>
+  <span class="deco d5">✦</span>
+</div>
+
+<header class="hero">
+  <div class="hero-meta">
+    <span class="hero-pill">DAILY LOG · 今日份的小宇宙</span>
+    <span class="hero-date" id="heroDate"></span>
+  </div>
+  <h1><span class="hl">记录</span>我的一天</h1>
+  <p class="hero-sub">把心情、天气、高光和小确幸，<br>装进一张只属于今天的小卡片。</p>
+  <div class="hero-stickers" aria-hidden="true">
+    <span class="sticker s1">✶ 今天也值得被收藏</span>
+    <span class="sticker s2">慢一点，也没关系</span>
+    <span class="sticker s3">☺ 普通日子也发光</span>
+  </div>
+</header>
+
+<main class="layout" id="mainView">
+  <form class="form-card" id="dayForm" novalidate>
+
+    <section class="panel">
+      <div class="panel-head">
+        <span class="step">01</span>
+        <h2>今天，心情怎么样？</h2>
+      </div>
+      <div class="mood-grid" id="moodGrid" role="group" aria-label="选择今天的心情"></div>
+
+      <div class="sub-label">今天的天气</div>
+      <div class="chip-row" id="weatherRow" role="group" aria-label="选择今天的天气"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <span class="step">02</span>
+        <h2>今天的高光时刻</h2>
+        <span class="panel-note">最多 5 件</span>
+      </div>
+      <p class="panel-help">哪怕只是“吃到了好吃的”，也值得记下来。</p>
+      <div class="highlight-list" id="highlightList"></div>
+      <button type="button" class="add-btn" id="addHighlightBtn">＋ 再加一件</button>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <span class="step">03</span>
+        <h2>今天的小确幸</h2>
+      </div>
+      <textarea id="joys" maxlength="300" rows="3" placeholder="今天有什么小事，让你觉得“还不错”？比如：下班路上看到了很好看的晚霞。"></textarea>
+      <div class="counter"><span id="joysCount">0</span> / 300</div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <span class="step">04</span>
+        <h2>给今天打个分</h2>
+      </div>
+      <div class="rating-row" id="ratingRow" role="group" aria-label="给今天打分"></div>
+      <p class="rating-text" id="ratingText">还不错的一天</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <span class="step">05</span>
+        <h2>今日标签</h2>
+        <span class="panel-note">最多 8 个</span>
+      </div>
+      <div class="chip-row tag-row" id="tagRow" role="group" aria-label="选择今日标签"></div>
+      <div class="custom-tag-row">
+        <input id="customTagInput" type="text" maxlength="12" placeholder="自己加一个标签，比如：看海">
+        <button type="button" class="mini-btn" id="addTagBtn">添加</button>
+      </div>
+      <div class="custom-tags" id="customTags"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <span class="step">06</span>
+        <h2>对明天说一句</h2>
+      </div>
+      <textarea id="tomorrow" maxlength="200" rows="2" placeholder="给明天的自己留一句话……"></textarea>
+      <div class="counter"><span id="tomorrowCount">0</span> / 200</div>
+    </section>
+
+    <section class="panel panel-sign">
+      <div class="panel-head">
+        <span class="step">07</span>
+        <h2>最后，署名和日期</h2>
+      </div>
+      <div class="sign-grid">
+        <label class="field">
+          <span>怎么称呼你？</span>
+          <input id="nickname" type="text" maxlength="20" placeholder="匿名星球居民">
+        </label>
+        <label class="field">
+          <span>这是哪一天？</span>
+          <input id="recordDate" type="date">
+        </label>
+      </div>
+    </section>
+
+    <button class="submit-btn" id="submitBtn" type="submit">
+      <span class="submit-spark" aria-hidden="true">✨</span>
+      <span class="submit-text">封存今天</span>
+    </button>
+    <p class="form-note">记录会保存到我的小星球后台，只有我能看到。</p>
+    <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
+  </form>
+
+  <aside class="preview-column" id="previewColumn">
+    <button type="button" class="preview-toggle" id="previewToggle" aria-expanded="false" aria-controls="previewBody">
+      <span>👀 实时预览今日卡片</span>
+      <span class="preview-chevron" aria-hidden="true">⌄</span>
+    </button>
+
+    <div class="preview-body" id="previewBody">
+      <p class="preview-caption">TODAY'S CARD · 实时预览</p>
+
+      <article class="day-card" id="previewCard">
+        <div class="card-tape" aria-hidden="true"></div>
+        <div class="card-top">
+          <span class="card-eyebrow">MY DAY · 今日小票</span>
+          <span class="card-date" id="cardDate"></span>
+        </div>
+        <div class="card-mood">
+          <div class="card-emoji" id="cardMoodEmoji">🙂</div>
+          <div class="card-mood-text">
+            <div class="card-mood-label" id="cardMoodLabel">还行</div>
+            <div class="card-weather" id="cardWeather">天气未记录</div>
+          </div>
+          <div class="card-stars" id="cardScore" aria-hidden="true">★★★☆☆</div>
+        </div>
+        <div class="card-rule"></div>
+        <div class="card-block">
+          <div class="card-label">今天的高光</div>
+          <ul class="card-list" id="cardHighlights"></ul>
+        </div>
+        <div class="card-block">
+          <div class="card-label">小确幸</div>
+          <p class="card-text is-muted" id="cardJoys">还没有写小确幸……</p>
+        </div>
+        <div class="card-block">
+          <div class="card-label">对明天说</div>
+          <p class="card-text is-muted" id="cardTomorrow">还没有对明天说话……</p>
+        </div>
+        <div class="card-tags" id="cardTags"></div>
+        <div class="card-bottom">
+          <span class="card-name" id="cardNickname">匿名星球居民</span>
+          <span class="card-stamp">已封存</span>
+        </div>
+      </article>
+
+      <div class="quote-card">
+        <span class="quote-mark" aria-hidden="true">“</span>
+        <p id="dailyQuote">把普通的日子，过成值得收藏的样子。</p>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<section class="success-view" id="successView" hidden>
+  <div class="success-card">
+    <span class="success-pill">TODAY SAVED</span>
+    <span class="success-emoji" aria-hidden="true">🎉</span>
+    <h2>今天，已经被好好收藏啦！</h2>
+    <p class="success-text" id="successText"></p>
+    <div class="success-card-slot" id="successCard"></div>
+    <div class="success-actions">
+      <button type="button" class="primary-btn" id="againBtn">再记一天</button>
+      <a class="ghost-btn" href="index.html">回到我的星球</a>
+    </div>
+  </div>
+</section>
+
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var API_URL = window.MY_DAY_API_URL ||
+    'https://env-00jy76qcagij.dev-hz.cloudbasefunction.cn/website-api';
+  var DRAFT_KEY = 'myDayDraft_v1';
+  var MAX_TAGS = 8;
+  var MAX_HIGHLIGHTS = 5;
+
+  var MOODS = [
+    { emoji: '😫', label: '累瘫', text: '今天真的辛苦啦，先好好休息。' },
+    { emoji: '😐', label: '平平', text: '普普通通的一天，也是一种安稳。' },
+    { emoji: '🙂', label: '还行', text: '还不错的一天，值得收进小口袋。' },
+    { emoji: '😄', label: '开心', text: '今天有好心情，记得多回味一会儿。' },
+    { emoji: '🤩', label: '超棒', text: '今天闪闪发光，把这份快乐存起来。' }
+  ];
+
+  var WEATHERS = [
+    '☀️ 晴朗', '⛅ 多云', '🌧️ 下雨', '⛈️ 雷雨',
+    '❄️ 下雪', '🌫️ 起雾', '💨 大风', '🌙 夜色', '🌈 彩虹'
+  ];
+
+  var PRESET_TAGS = [
+    '🐟 摸鱼', '📚 学习', '💼 工作', '🏃 运动', '🍜 美食',
+    '👫 社交', '🎨 创作', '🛋️ 休息', '🚪 出门', '🏠 宅家',
+    '🌿 治愈', '🎁 惊喜'
+  ];
+
+  var RATING_TEXTS = [
+    '有点难熬，但已经过去啦',
+    '普普通通，也有小闪光',
+    '还不错，值得记一笔',
+    '挺开心，今天没白过',
+    '闪闪发光，今天超棒'
+  ];
+
+  var QUOTES = [
+    '把普通的日子，过成值得收藏的样子。',
+    '生活不是赶路，是感受路。',
+    '今天也有在认真生活呀。',
+    '小小的快乐，攒起来就是大大的幸福。',
+    '慢一点也没关系，你已经在路上了。',
+    '愿今天的风，吹走一点点烦恼。',
+    '记录本身就是一种温柔的抵抗。',
+    '明天也要记得，给自己留一点光。',
+    '普通的一天，也值得被好好告别。',
+    '你已经做得很好了，真的。'
+  ];
+
+  var HIGHLIGHT_PLACEHOLDERS = [
+    '比如：下班路上看到了橘色晚霞',
+    '比如：吃到了超好吃的炸鸡',
+    '比如：完成了一件拖了很久的事',
+    '比如：和喜欢的人聊了很久',
+    '比如：发现了一家宝藏小店'
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  var els = {
+    mainView: $('mainView'),
+    dayForm: $('dayForm'),
+    heroDate: $('heroDate'),
+    moodGrid: $('moodGrid'),
+    weatherRow: $('weatherRow'),
+    highlightList: $('highlightList'),
+    addHighlightBtn: $('addHighlightBtn'),
+    joys: $('joys'),
+    joysCount: $('joysCount'),
+    ratingRow: $('ratingRow'),
+    ratingText: $('ratingText'),
+    tagRow: $('tagRow'),
+    customTagInput: $('customTagInput'),
+    addTagBtn: $('addTagBtn'),
+    customTags: $('customTags'),
+    tomorrow: $('tomorrow'),
+    tomorrowCount: $('tomorrowCount'),
+    nickname: $('nickname'),
+    recordDate: $('recordDate'),
+    submitBtn: $('submitBtn'),
+    formStatus: $('formStatus'),
+    previewColumn: $('previewColumn'),
+    previewToggle: $('previewToggle'),
+    previewBody: $('previewBody'),
+    previewCard: $('previewCard'),
+    cardDate: $('cardDate'),
+    cardMoodEmoji: $('cardMoodEmoji'),
+    cardMoodLabel: $('cardMoodLabel'),
+    cardWeather: $('cardWeather'),
+    cardScore: $('cardScore'),
+    cardHighlights: $('cardHighlights'),
+    cardJoys: $('cardJoys'),
+    cardTomorrow: $('cardTomorrow'),
+    cardTags: $('cardTags'),
+    cardNickname: $('cardNickname'),
+    dailyQuote: $('dailyQuote'),
+    successView: $('successView'),
+    successText: $('successText'),
+    successCard: $('successCard'),
+    againBtn: $('againBtn'),
+    confetti: $('confetti'),
+    toast: $('toast')
+  };
+
+  var state = {
+    mood: 2,
+    weather: '',
+    rating: 3,
+    tags: new Set(),
+    customTags: [],
+    submitting: false
+  };
+
+  var restoring = false;
+  var draftTimer = null;
+  var toastTimer = null;
+
+  function pad2(value) {
+    return String(value).padStart(2, '0');
+  }
+
+  function todayISO() {
+    var now = new Date();
+    return now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
+  }
+
+  function humanDate(iso) {
+    if (!iso) return '';
+    var parts = iso.split('-').map(Number);
+    if (parts.length !== 3 || parts.some(function (n) { return !Number.isFinite(n); })) return iso;
+    var date = new Date(parts[0], parts[1] - 1, parts[2]);
+    if (Number.isNaN(date.getTime())) return iso;
+    var weeks = ['日', '一', '二', '三', '四', '五', '六'];
+    return parts[0] + '年' + parts[1] + '月' + parts[2] + '日 · 星期' + weeks[date.getDay()];
+  }
+
+  function dotDate(iso) {
+    return String(iso || '').replace(/-/g, '.');
+  }
+
+  function showToast(message) {
+    if (!els.toast) return;
+    els.toast.textContent = message;
+    els.toast.classList.add('is-show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      els.toast.classList.remove('is-show');
+    }, 2200);
+  }
+
+  function clamp(value, min, max, fallback) {
+    var number = Number(value);
+    if (!Number.isFinite(number)) return fallback;
+    return Math.min(max, Math.max(min, Math.round(number)));
+  }
+
+  function makeMoodButtons() {
+    MOODS.forEach(function (mood, index) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'mood-btn';
+      button.dataset.mood = String(index);
+      button.setAttribute('aria-pressed', 'false');
+      button.setAttribute('aria-label', mood.emoji + ' ' + mood.label);
+
+      var emoji = document.createElement('span');
+      emoji.className = 'mood-emoji';
+      emoji.textContent = mood.emoji;
+
+      var name = document.createElement('span');
+      name.className = 'mood-name';
+      name.textContent = mood.label;
+
+      button.appendChild(emoji);
+      button.appendChild(name);
+      button.addEventListener('click', function () { setMood(index, true); });
+      els.moodGrid.appendChild(button);
+    });
+  }
+
+  function makeWeatherChips() {
+    WEATHERS.forEach(function (weather) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'chip';
+      button.dataset.weather = weather;
+      button.setAttribute('aria-pressed', 'false');
+      button.textContent = weather;
+      button.addEventListener('click', function () { setWeather(weather, true); });
+      els.weatherRow.appendChild(button);
+    });
+  }
+
+  function makeRatingStars() {
+    for (var index = 1; index <= 5; index += 1) {
+      (function (value) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'star';
+        button.dataset.rating = String(value);
+        button.setAttribute('aria-label', value + ' 分');
+        button.setAttribute('aria-pressed', 'false');
+        button.textContent = '★';
+        els.ratingRow.appendChild(button);
+      })(index);
+    }
+  }
+
+  function makePresetTags() {
+    PRESET_TAGS.forEach(function (tag) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'chip';
+      button.dataset.tag = tag;
+      button.setAttribute('aria-pressed', 'false');
+      button.textContent = tag;
+      els.tagRow.appendChild(button);
+    });
+  }
+
+  function setMood(index, shouldSave) {
+    state.mood = clamp(index, 0, MOODS.length - 1, 2);
+    Array.prototype.forEach.call(els.moodGrid.children, function (button) {
+      var isOn = Number(button.dataset.mood) === state.mood;
+      button.classList.toggle('is-on', isOn);
+      button.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+    });
+    updatePreview();
+    if (shouldSave) saveDraftSoon();
+  }
+
+  function setWeather(weather, shouldSave) {
+    state.weather = weather || '';
+    Array.prototype.forEach.call(els.weatherRow.children, function (button) {
+      var isOn = button.dataset.weather === state.weather;
+      button.classList.toggle('is-on', isOn);
+      button.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+    });
+    updatePreview();
+    if (shouldSave) saveDraftSoon();
+  }
+
+  function setRating(value, shouldSave) {
+    state.rating = clamp(value, 1, 5, 3);
+    Array.prototype.forEach.call(els.ratingRow.children, function (button) {
+      var isOn = Number(button.dataset.rating) <= state.rating;
+      button.classList.toggle('is-on', isOn);
+      button.setAttribute('aria-pressed', Number(button.dataset.rating) === state.rating ? 'true' : 'false');
+    });
+    els.ratingText.textContent = RATING_TEXTS[state.rating - 1];
+    updatePreview();
+    if (shouldSave) saveDraftSoon();
+  }
+
+  function toggleTag(tag, shouldSave) {
+    if (state.tags.has(tag)) {
+      state.tags.delete(tag);
+    } else {
+      if (state.tags.size >= MAX_TAGS) {
+        showToast('最多选 ' + MAX_TAGS + ' 个标签哦～');
+        return;
+      }
+      state.tags.add(tag);
+    }
+    syncTagButtons();
+    renderCustomTags();
+    updatePreview();
+    if (shouldSave) saveDraftSoon();
+  }
+
+  function syncTagButtons() {
+    Array.prototype.forEach.call(els.tagRow.children, function (button) {
+      var isOn = state.tags.has(button.dataset.tag);
+      button.classList.toggle('is-on', isOn);
+      button.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+    });
+  }
+
+  function addCustomTag() {
+    var raw = els.customTagInput.value.trim().replace(/\s+/g, ' ');
+    if (!raw) {
+      els.customTagInput.focus();
+      return;
+    }
+    var tag = '✏️ ' + raw.slice(0, 12);
+    if (state.tags.has(tag)) {
+      showToast('这个标签已经加过啦～');
+      return;
+    }
+    if (state.tags.size >= MAX_TAGS) {
+      showToast('最多选 ' + MAX_TAGS + ' 个标签哦～');
+      return;
+    }
+    state.tags.add(tag);
+    state.customTags.push(tag);
+    els.customTagInput.value = '';
+    renderCustomTags();
+    updatePreview();
+    saveDraftSoon();
+    showToast('标签已添加 ✨');
+  }
+
+  function renderCustomTags() {
+    els.customTags.replaceChildren();
+    state.customTags = state.customTags.filter(function (tag) { return state.tags.has(tag); });
+    state.customTags.forEach(function (tag) {
+      var chip = document.createElement('span');
+      chip.className = 'custom-tag';
+      chip.appendChild(document.createTextNode(tag));
+
+      var remove = document.createElement('button');
+      remove.type = 'button';
+      remove.setAttribute('aria-label', '删除标签 ' + tag);
+      remove.textContent = '×';
+      remove.addEventListener('click', function () {
+        state.tags.delete(tag);
+        state.customTags = state.customTags.filter(function (item) { return item !== tag; });
+        renderCustomTags();
+        updatePreview();
+        saveDraftSoon();
+      });
+
+      chip.appendChild(remove);
+      els.customTags.appendChild(chip);
+    });
+  }
+
+  function addHighlight(value, options) {
+    options = options || {};
+    var rows = els.highlightList.querySelectorAll('.highlight-row');
+    if (rows.length >= MAX_HIGHLIGHTS) {
+      showToast('最多记录 ' + MAX_HIGHLIGHTS + ' 件高光时刻哦～');
+      return null;
+    }
+
+    var row = document.createElement('div');
+    row.className = 'highlight-row';
+
+    var bullet = document.createElement('span');
+    bullet.className = 'highlight-bullet';
+    bullet.setAttribute('aria-hidden', 'true');
+    bullet.textContent = '✦';
+
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'highlight-input';
+    input.maxLength = 80;
+    input.placeholder = HIGHLIGHT_PLACEHOLDERS[rows.length % HIGHLIGHT_PLACEHOLDERS.length];
+    input.value = String(value || '').slice(0, 80);
+    input.setAttribute('aria-label', '今天的高光时刻');
+
+    var remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'remove-highlight';
+    remove.setAttribute('aria-label', '删除这一件高光时刻');
+    remove.textContent = '×';
+
+    row.appendChild(bullet);
+    row.appendChild(input);
+    row.appendChild(remove);
+    els.highlightList.appendChild(row);
+
+    updateRemoveButtons();
+
+    if (options.focus) {
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+    }
+    if (!options.silent) {
+      updatePreview();
+      saveDraftSoon();
+    }
+    return input;
+  }
+
+  function removeHighlight(row) {
+    if (!row) return;
+    row.remove();
+    if (!els.highlightList.querySelector('.highlight-row')) {
+      addHighlight('', { silent: true });
+    }
+    updateRemoveButtons();
+    updatePreview();
+    saveDraftSoon();
+  }
+
+  function updateRemoveButtons() {
+    var rows = els.highlightList.querySelectorAll('.highlight-row');
+    Array.prototype.forEach.call(rows, function (row) {
+      var button = row.querySelector('.remove-highlight');
+      if (button) button.hidden = rows.length <= 1;
+    });
+  }
+
+  function getHighlights() {
+    return Array.prototype.map.call(
+      els.highlightList.querySelectorAll('.highlight-input'),
+      function (input) { return input.value.trim(); }
+    ).filter(Boolean).slice(0, MAX_HIGHLIGHTS);
+  }
+
+  function updateCounters() {
+    els.joysCount.textContent = String(els.joys.value.length);
+    els.tomorrowCount.textContent = String(els.tomorrow.value.length);
+  }
+
+  function updatePreview() {
+    if (!els.cardMoodEmoji) return;
+    var mood = MOODS[state.mood] || MOODS[2];
+    var dateValue = els.recordDate.value || todayISO();
+
+    els.heroDate.textContent = humanDate(dateValue);
+    els.cardDate.textContent = dotDate(dateValue);
+    els.cardMoodEmoji.textContent = mood.emoji;
+    els.cardMoodLabel.textContent = mood.label;
+    els.cardWeather.textContent = state.weather || '天气未记录';
+    els.cardScore.textContent = '★'.repeat(state.rating) + '☆'.repeat(5 - state.rating);
+
+    var joys = els.joys.value.trim();
+    els.cardJoys.textContent = joys || '还没有写小确幸……';
+    els.cardJoys.classList.toggle('is-muted', !joys);
+
+    var tomorrow = els.tomorrow.value.trim();
+    els.cardTomorrow.textContent = tomorrow || '还没有对明天说话……';
+    els.cardTomorrow.classList.toggle('is-muted', !tomorrow);
+
+    els.cardNickname.textContent = els.nickname.value.trim() || '匿名星球居民';
+
+    var highlights = getHighlights();
+    els.cardHighlights.replaceChildren();
+    if (!highlights.length) {
+      var emptyItem = document.createElement('li');
+      emptyItem.className = 'is-muted';
+      emptyItem.textContent = '还没有写下高光时刻……';
+      els.cardHighlights.appendChild(emptyItem);
+    } else {
+      highlights.forEach(function (item) {
+        var li = document.createElement('li');
+        li.textContent = item;
+        els.cardHighlights.appendChild(li);
+      });
+    }
+
+    els.cardTags.replaceChildren();
+    state.tags.forEach(function (tag) {
+      var span = document.createElement('span');
+      span.className = 'card-tag';
+      span.textContent = tag;
+      els.cardTags.appendChild(span);
+    });
+
+    updateCounters();
+  }
+
+  function updateAll(shouldSave) {
+    setMood(state.mood, false);
+    setWeather(state.weather, false);
+    setRating(state.rating, false);
+    syncTagButtons();
+    renderCustomTags();
+    updatePreview();
+    if (shouldSave) saveDraftSoon();
+  }
+
+  function saveDraftSoon() {
+    if (restoring) return;
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(saveDraft, 260);
+  }
+
+  function saveDraft() {
+    if (restoring) return;
+    try {
+      var draft = {
+        date: els.recordDate.value,
+        nickname: els.nickname.value,
+        mood: state.mood,
+        weather: state.weather,
+        rating: state.rating,
+        tags: Array.from(state.tags),
+        customTags: state.customTags.slice(),
+        highlights: getHighlights(),
+        joys: els.joys.value,
+        tomorrow: els.tomorrow.value
+      };
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    } catch (error) {
+      /* 隐私模式下 localStorage 可能不可用，忽略即可 */
+    }
+  }
+
+  function restoreDraft() {
+    var raw = null;
+    try { raw = localStorage.getItem(DRAFT_KEY); } catch (error) { return; }
+    if (!raw) return;
+
+    var draft = null;
+    try { draft = JSON.parse(raw); } catch (error) { return; }
+    if (!draft || draft.date !== els.recordDate.value) return;
+
+    restoring = true;
+    try {
+      if (typeof draft.nickname === 'string') els.nickname.value = draft.nickname.slice(0, 20);
+      if (Number.isInteger(draft.mood)) state.mood = clamp(draft.mood, 0, 4, 2);
+      if (typeof draft.weather === 'string' && WEATHERS.indexOf(draft.weather) !== -1) {
+        state.weather = draft.weather;
+      }
+      if (Number.isInteger(draft.rating)) state.rating = clamp(draft.rating, 1, 5, 3);
+      if (Array.isArray(draft.tags)) {
+        draft.tags.forEach(function (tag) {
+          if (typeof tag === 'string' && tag && state.tags.size < MAX_TAGS) state.tags.add(tag);
+        });
+      }
+      state.customTags = Array.from(state.tags).filter(function (tag) {
+        return tag.indexOf('✏️ ') === 0;
+      });
+      if (Array.isArray(draft.highlights) && draft.highlights.length) {
+        els.highlightList.replaceChildren();
+        draft.highlights.slice(0, MAX_HIGHLIGHTS).forEach(function (item) {
+          addHighlight(String(item).slice(0, 80), { silent: true });
+        });
+      }
+      if (typeof draft.joys === 'string') els.joys.value = draft.joys.slice(0, 300);
+      if (typeof draft.tomorrow === 'string') els.tomorrow.value = draft.tomorrow.slice(0, 200);
+    } finally {
+      restoring = false;
+    }
+
+    updateAll(false);
+    showToast('找到上次没写完的草稿，帮你接着写～');
+  }
+
+  function setSubmitting(isSubmitting) {
+    state.submitting = isSubmitting;
+    els.submitBtn.disabled = isSubmitting;
+    var text = els.submitBtn.querySelector('.submit-text');
+    if (text) text.textContent = isSubmitting ? '正在封存今天…' : '封存今天';
+    if (isSubmitting) {
+      els.formStatus.textContent = '正在把今天装进小卡片，请稍等……';
+    } else {
+      els.formStatus.textContent = '';
+    }
+  }
+
+  function onSubmit(event) {
+    event.preventDefault();
+    if (state.submitting) return;
+
+    var recordDate = els.recordDate.value;
+    if (!recordDate) {
+      showToast('先选一下要记录哪一天吧～');
+      els.recordDate.focus();
+      return;
+    }
+    if (recordDate > todayISO()) {
+      showToast('还不能记录未来的日子哦～');
+      return;
+    }
+
+    var highlights = getHighlights();
+    var joys = els.joys.value.trim();
+    var tomorrow = els.tomorrow.value.trim();
+
+    if (!highlights.length && !joys && !tomorrow) {
+      showToast('至少写下一件今天发生的事，再封存吧～');
+      var firstInput = els.highlightList.querySelector('.highlight-input');
+      (firstInput || els.joys).focus();
+      return;
+    }
+
+    setSubmitting(true);
+
+    var payload = {
+      action: 'daySubmit',
+      record_date: recordDate,
+      nickname: els.nickname.value.trim(),
+      weather: state.weather,
+      mood: state.mood,
+      rating: state.rating,
+      highlights: highlights,
+      tags: Array.from(state.tags),
+      joys: joys,
+      tomorrow: tomorrow
+    };
+
+    fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(function (response) {
+      return response.text().then(function (text) {
+        var result = {};
+        if (text) {
+          try { result = JSON.parse(text); }
+          catch (error) { throw new Error('服务器返回了无法识别的内容，请稍后再试'); }
+        }
+        if (!response.ok || result.success === false) {
+          throw new Error(result.message || '提交失败，请稍后再试');
+        }
+        return result;
+      });
+    }).then(function (result) {
+      onSuccess(result, highlights);
+    }).catch(function (error) {
+      setSubmitting(false);
+      var message = error && error.message ? error.message : '网络好像开小差了，请稍后再试';
+      els.formStatus.textContent = message;
+      showToast(message);
+    });
+  }
+
+  function onSuccess(result, highlights) {
+    try { localStorage.removeItem(DRAFT_KEY); } catch (error) { /* ignore */ }
+
+    var mood = MOODS[state.mood] || MOODS[2];
+    var dateValue = els.recordDate.value || todayISO();
+    var summary = [humanDate(dateValue), '心情 ' + mood.emoji + ' ' + mood.label];
+    if (highlights.length) {
+      summary.push('记录了 ' + highlights.length + ' 件高光时刻');
+    } else if (els.joys.value.trim()) {
+      summary.push('记下了今天的小确幸');
+    } else {
+      summary.push('给明天留了一句话');
+    }
+    els.successText.textContent = summary.join(' · ') + '。';
+
+    var clone = els.previewCard.cloneNode(true);
+    clone.removeAttribute('id');
+    Array.prototype.forEach.call(clone.querySelectorAll('[id]'), function (node) {
+      node.removeAttribute('id');
+    });
+    els.successCard.replaceChildren(clone);
+
+    els.mainView.hidden = true;
+    els.successView.hidden = false;
+    els.formStatus.textContent = '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    launchConfetti();
+
+    if (result && result.emailSent === false) {
+      showToast('记录已保存，邮件通知没有发出去，不影响查看哦');
+    }
+  }
+
+  function launchConfetti() {
+    if (!els.confetti) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    var colors = ['#ec6a4c', '#f2b134', '#2f9e8f', '#8b7bd8', '#f08a4b', '#ffd166'];
+    for (var index = 0; index < 46; index += 1) {
+      var piece = document.createElement('span');
+      piece.className = 'confetti-piece';
+      piece.style.left = (Math.random() * 100) + '%';
+      piece.style.background = colors[index % colors.length];
+      piece.style.animationDelay = (Math.random() * 0.5) + 's';
+      piece.style.animationDuration = (2.2 + Math.random() * 1.6) + 's';
+      piece.style.setProperty('--drift', (Math.random() * 120 - 60).toFixed(0) + 'px');
+      els.confetti.appendChild(piece);
+    }
+    setTimeout(function () {
+      els.confetti.replaceChildren();
+    }, 4600);
+  }
+
+  function renderQuote() {
+    var start = new Date(new Date().getFullYear(), 0, 0);
+    var dayOfYear = Math.floor((Date.now() - start.getTime()) / 86400000);
+    els.dailyQuote.textContent = QUOTES[Math.abs(dayOfYear) % QUOTES.length];
+  }
+
+  function recordVisit() {
+    try {
+      if (sessionStorage.getItem('myDayVisitRecorded') === '1') return;
+    } catch (error) { /* ignore */ }
+
+    fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'dayVisit', page: 'my-day.html' })
+    }).then(function (response) {
+      if (response.ok) {
+        try { sessionStorage.setItem('myDayVisitRecorded', '1'); } catch (error) { /* ignore */ }
+      }
+    }).catch(function (error) {
+      console.warn('访问记录暂时没有发出去：', error);
+    });
+  }
+
+  function bindEvents() {
+    els.addHighlightBtn.addEventListener('click', function () {
+      addHighlight('', { focus: true });
+    });
+
+    els.highlightList.addEventListener('input', function (event) {
+      if (event.target.classList.contains('highlight-input')) {
+        updatePreview();
+        saveDraftSoon();
+      }
+    });
+
+    els.highlightList.addEventListener('click', function (event) {
+      var remove = event.target.closest('.remove-highlight');
+      if (remove) removeHighlight(remove.closest('.highlight-row'));
+    });
+
+    els.ratingRow.addEventListener('click', function (event) {
+      var star = event.target.closest('.star');
+      if (star) setRating(Number(star.dataset.rating), true);
+    });
+
+    els.tagRow.addEventListener('click', function (event) {
+      var chip = event.target.closest('.chip');
+      if (chip && chip.dataset.tag) toggleTag(chip.dataset.tag, true);
+    });
+
+    els.addTagBtn.addEventListener('click', addCustomTag);
+
+    els.customTagInput.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        addCustomTag();
+      }
+    });
+
+    els.joys.addEventListener('input', function () {
+      updatePreview();
+      saveDraftSoon();
+    });
+
+    els.tomorrow.addEventListener('input', function () {
+      updatePreview();
+      saveDraftSoon();
+    });
+
+    els.nickname.addEventListener('input', function () {
+      updatePreview();
+      saveDraftSoon();
+    });
+
+    els.recordDate.addEventListener('change', function () {
+      if (els.recordDate.value > todayISO()) {
+        els.recordDate.value = todayISO();
+        showToast('还不能记录未来的日子哦～');
+      }
+      updatePreview();
+      saveDraftSoon();
+    });
+
+    els.previewToggle.addEventListener('click', function () {
+      var open = els.previewColumn.classList.toggle('is-open');
+      els.previewToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+
+    els.dayForm.addEventListener('submit', onSubmit);
+    els.againBtn.addEventListener('click', function () { window.location.reload(); });
+
+    window.addEventListener('pagehide', saveDraft);
+  }
+
+  function init() {
+    var today = todayISO();
+    els.recordDate.max = today;
+    els.recordDate.min = '2000-01-01';
+    els.recordDate.value = today;
+
+    makeMoodButtons();
+    makeWeatherChips();
+    makeRatingStars();
+    makePresetTags();
+
+    addHighlight('', { silent: true });
+    updateRemoveButtons();
+
+    setMood(state.mood, false);
+    setWeather(state.weather, false);
+    setRating(state.rating, false);
+    updatePreview();
+    renderQuote();
+    bindEvents();
+    restoreDraft();
+    recordVisit();
+  }
+
+  init();
+})();
+</script>
+
+</body>
+</html>
