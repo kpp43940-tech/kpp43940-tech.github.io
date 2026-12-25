@@ -5,7 +5,7 @@ const imagePath=name=>window.WINTER_FILES?.[name]||'christmas/'+name+'.webp';
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const paper=$('paper'), panel=$('panel');
 const offline=!!window.WINTER_FILES||location.protocol==='file:';
-const api=offline?'':(window.CHRISTMAS_API||'').trim();
+let api=offline?'':(window.CHRISTMAS_API||'').trim();
 const places={
   home:['暖冬小屋',21,53,21,42], tree:['圣诞树',49,63,50,63],
   post:['圣诞邮局',81,54,80,42],snowman:['堆雪人',21,91,20,82],
@@ -75,7 +75,17 @@ try{
  const s=JSON.parse(localStorage.getItem(key));
  if(s?.done&&Array.isArray(s.eggs))state=s;
 }catch{}
-let wishText='',visited=false,shakes=0,shoots=0,inTown=false,endingTimer,toastTimer;
+let wishText='',shakes=0,shoots=0,inTown=false,endingTimer,toastTimer;
+// 每次加载在线页面只记一次访问。预渲染或后台预加载时等页面可见。
+function recordOpen(){
+ if(!api||preview||offline)return;
+ if(document.visibilityState==='hidden'){
+   document.addEventListener('visibilitychange',recordOpen,{once:true});
+   return;
+ }
+ send('christmasVisit').catch(()=>{});
+}
+recordOpen();
 let retry=null, busy=false, draft=null;
 const count=()=>Object.keys(places).filter(k=>state.done[k]).length;
 function save(){
@@ -128,7 +138,7 @@ async function send(action,data={}){
  if(u.protocol!=='https:'&&!['localhost','127.0.0.1'].includes(u.hostname))throw Error('邮局地址配置有误。');
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),action==='christmasGetStatus'?5500:18000);
  try{
-   const response=await fetch(u,{method:'POST',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...data}),signal:controller.signal});
+   const response=await fetch(u,{method:'POST',keepalive:action==='christmasVisit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...data}),signal:controller.signal});
    const result=await response.json();
    if(!response.ok||result.success!==true)throw Error(result.message||'邮局暂时没有回应。');
    return result;
@@ -172,12 +182,10 @@ function invite(){
  page('收件人，正在看信的你',`
  <p>水晶球里有一座只在圣诞夜开门的小镇。<br>小狐狸把六颗星光藏在了雪地里。<br>找到它们，就能读到小镇写给你的信。</p>
  <form id="entry"><input class="field" maxlength="18" aria-label="你的昵称" placeholder="怎么称呼你？可以不填" value="${escape(state.nick)}" id="nick">
- ${api?'<label class="fine"><input type="checkbox" id="visit"> 允许记录此次访问的页面、时间、IP 和设备信息</label>':''}
  <button class="action">唤醒水晶球</button></form>
  <small>旅程进度保存在这台设备上，可在手账里清除。</small>`,'post','圣诞小镇 · 入镇邀请函');
  $('entry').onsubmit=e=>{
    e.preventDefault();state.nick=$('nick').value.trim();
-   if($('visit')?.checked&&!visited){visited=true;send('christmasVisit').catch(()=>{})}
    snowWind();town();
  };
 }
@@ -459,7 +467,7 @@ function reply(){
      script.onload=script.onerror=()=>{
        sendButton.disabled=false;
        api=(window.CHRISTMAS_API||'').trim();
-       if(api)reply();
+       if(api){recordOpen();reply()}
      };
      document.head.append(script);
    };
