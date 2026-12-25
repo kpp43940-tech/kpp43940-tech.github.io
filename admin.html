@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -206,6 +205,23 @@ td { word-break: break-word; }
   white-space: nowrap;
 }
 
+#backendInfo { font-size: 13px; color: #77666f; text-align: center; overflow-wrap: anywhere; }
+#legacyLogin { display: block; margin: 10px auto; background: #fff2f6; color: #8f3a5a; }
+#legacyLogin[hidden] { display: none; }
+#christmasPanel { margin: 12px 0; padding: 16px; }
+#christmasPanel .switch-title { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 0; }
+#christmasState { font-size: 14px; color: #655158; }
+#christmasPanel .switch-tip { color: #78636b; margin-bottom: 0; }
+#christmasPanel button { white-space: nowrap; }
+#christmasTable { min-width: 960px; }
+#christmasTable th { white-space: nowrap; }
+#christmasTable td { vertical-align: top; line-height: 1.6; }
+#christmasTable td:nth-child(2) { min-width: 155px; }
+#christmasTable td:nth-child(3) { min-width: 175px; }
+#christmasTable .letter-text { min-width: 190px; max-width: 320px; white-space: pre-wrap; overflow-wrap: anywhere; }
+#christmasTable .day-tag { white-space: normal; }
+#christmasTable small { color: #796970; }
+#christmasTable button { white-space: nowrap; }
 #dayTable { min-width: 1185px; }
 #recordTable { min-width: 760px; }
 #careTable { min-width: 960px; }
@@ -277,6 +293,34 @@ td small { color: #999; }
   .card { padding: 18px; }
   .container { margin-top: 10px; }
 
+  #christmasTable { min-width: 0; table-layout: fixed; }
+  #christmasTable thead tr, #christmasTable tbody tr {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr);
+    align-items: center;
+  }
+  #christmasTable thead th { display: none; }
+  #christmasTable thead th:first-child {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 10px;
+    grid-column: 1 / -1;
+    padding: 2px 10px;
+  }
+  #christmasTable thead th:first-child::after { content: "全选回信"; }
+  #christmasTable tbody tr { border-bottom: 1px solid #f3d3df; padding: 10px 0; }
+  #christmasTable tbody td { border: 0; padding: 6px 10px; }
+  #christmasTable tbody td:nth-child(n+3) {
+    grid-column: 1 / -1;
+    min-width: 0;
+    max-width: none;
+  }
+  #christmasTable tbody td:nth-child(4) { border-radius: 8px; background: #fff7fa; }
+  #christmasTable tbody td:nth-child(5)::before { content: "愿望 · "; }
+  #christmasTable tbody td:nth-child(6)::before { content: "邮件通知 · "; }
+  #christmasTable tbody td:last-child button { width: 100%; }
+
   .toolbar {
     align-items: flex-start;
   }
@@ -300,6 +344,8 @@ td small { color: #999; }
 
   <h1>💕 管理员登录</h1>
   <p class="subtitle">个人网站管理中心</p>
+  <p id="backendInfo" role="status"></p>
+  <button type="button" id="legacyLogin" hidden onclick="useLegacyBackend()">使用原有后台（不含圣诞回信）</button>
 
   <input
     id="username"
@@ -316,7 +362,7 @@ td small { color: #999; }
 
   <button
     id="loginBtn"
-    style="width:100%;margin-top:12px"
+    disabled style="width:100%;margin-top:12px"
     onclick="login()"
   >
     登录后台
@@ -336,7 +382,7 @@ td small { color: #999; }
         <h1 style="text-align:left;margin-bottom:5px">
           🌤️ 个人网站管理后台
         </h1>
-        <span style="color:#999">欢迎回来，管理员</span>
+        <span style="color:#81757b" id="dashboardInfo">欢迎回来，管理员</span>
       </div>
 
       <div>
@@ -489,7 +535,25 @@ td small { color: #999; }
   <button type="button" class="tab-btn" data-tab="day" onclick="switchRecordTab('day')">
     🌤️ 我的一天
   </button>
+  <button type="button" class="tab-btn" data-tab="christmas" onclick="switchRecordTab('christmas')">
+    🎄 圣诞回信
+  </button>
 </div>
+
+<section class="switch-card" id="christmasPanel" hidden aria-label="圣诞回信管理">
+  <div class="switch-title">
+    🎄 圣诞回信管理
+    <span id="christmasState" role="status"></span>
+  </div>
+  <div class="switch-buttons">
+    <button type="button" class="success" id="christmasOpen" disabled onclick="syncChristmasStatus(true)">开启回信</button>
+    <button type="button" class="danger" id="christmasClose" disabled onclick="syncChristmasStatus(false)">关闭回信</button>
+    <button type="button" class="secondary" id="christmasRefresh" onclick="refreshChristmas()">刷新回信与状态</button>
+    <button type="button" id="christmasEmail" onclick="testEmail('christmas')">测试邮件通知</button>
+  </div>
+  <p class="switch-tip">关闭回信后，访客仍能游玩小镇。已寄出的愿望随回信显示，其他愿望仅在访客设备上保留。</p>
+  <p id="christmasEmailStatus" class="switch-tip" role="status"></p>
+</section>
 
 <div id="dayVisitNote" class="day-visit-note" style="display:none">
   👀 新网站的访问记录会写入「👀 访客访问记录」，页面列显示 <code>my-day.html</code>。
@@ -513,7 +577,7 @@ td small { color: #999; }
     type="button"
     class="success day-email-btn"
     id="dayEmailTestBtn"
-    onclick="testDayEmail()"
+    onclick="testEmail('day')"
   >
     📧 测试邮件通知
   </button>
@@ -636,6 +700,20 @@ td small { color: #999; }
   <tbody id="dayRecordBody"></tbody>
 </table>
 
+<table id="christmasTable" style="display:none" aria-label="圣诞回信">
+  <thead>
+    <tr>
+      <th><input type="checkbox" class="row-check-all" aria-label="全选圣诞回信"></th>
+      <th>收信时间 / 署名</th>
+      <th>小镇纪念</th>
+      <th>感受与回信</th>
+      <th>分享的愿望</th>
+      <th>邮件通知</th>
+      <th>操作</th>
+    </tr>
+  </thead>
+  <tbody id="christmasRecordBody"></tbody>
+</table>
 
     </div>
 
@@ -643,12 +721,43 @@ td small { color: #999; }
 </div>
 
 
+<script src="christmas/config.js?v=mail1"></script>
 <script>
+// 整个管理后台共用一个后端。旧站必须手动选择，不能在配置失效时回退并发出凭据。
+const legacyBackend = 'https://env-00jy76qcagij.dev-hz.cloudbasefunction.cn/website-api';
+const configuredBackend = String(window.CHRISTMAS_API || '').trim();
+let API_URL = '';
+let tokenKey = '';
+let token = '';
 
-const API_URL =
-  'https://env-00jy76qcagij.dev-hz.cloudbasefunction.cn/website-api';
+function connectBackend(address) {
+  const info = document.getElementById('backendInfo');
+  let url;
+  try {
+    url = new URL(address);
+    const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+    if ((url.protocol !== 'https:' && !(local && url.protocol === 'http:')) ||
+        url.username || url.password || url.hash) throw new Error();
+  } catch {
+    info.textContent = '云函数地址无效，请检查 christmas/config.js';
+    return;
+  }
+  API_URL = url.href;
+  tokenKey = 'adminToken:' + API_URL;
+  token = sessionStorage.getItem(tokenKey) || '';
+  const destination = configuredBackend ? '当前后台' : '原有后台';
+  info.textContent = destination + ' · ' + url.host;
+  document.getElementById('dashboardInfo').textContent = info.textContent;
+  document.getElementById('legacyLogin').hidden = true;
+  document.getElementById('loginBtn').disabled = false;
+}
 
-let token = sessionStorage.getItem('adminToken') || '';
+function useLegacyBackend() {
+  if (configuredBackend) return;
+  connectBackend(legacyBackend);
+  if (token) openDashboard();
+}
+
 
 let submissionEnabled = null;
 let changingStatus = false;
@@ -672,9 +781,14 @@ function escapeHTML(value) {
 
 // 统一请求函数
 async function request(data) {
+  if (!API_URL) throw new Error('请先配置云函数地址');
+  if (!configuredBackend && (data.action.startsWith('christmas') || data.type === 'christmas')) {
+    throw new Error('原有后台不支持圣诞回信');
+  }
 
   const response = await fetch(API_URL, {
     method: 'POST',
+    redirect: 'error',
     headers: {
       'Content-Type': 'application/json'
     },
@@ -684,6 +798,7 @@ async function request(data) {
   const result = await response.json();
 
   if (!response.ok || result.success === false) {
+    if (response.status === 401 && data.token) throw new Error('登录已过期，请重新登录');
     throw new Error(result.message || '请求失败');
   }
 
@@ -738,23 +853,11 @@ async function login() {
       password
     });
 
+    if (!result.token) throw new Error('未收到登录凭证');
     token = result.token;
-
-    sessionStorage.setItem('adminToken', token);
-
-    document.getElementById('loginPage').style.display = 'none';
-
-    document.getElementById('dashboard').style.display = 'block';
-
+    sessionStorage.setItem(tokenKey, token);
     document.getElementById('password').value = '';
-
-    resetRecordTables();
-
-    await Promise.all([
-      loadRecords(),
-      loadSubmissionStatus(),
-      loadCareSubmissionStatus()
-    ]);
+    await openDashboard();
 
   } catch (error) {
 
@@ -770,6 +873,8 @@ async function login() {
 
 // 加载约会记录
 async function loadRecords() {
+  if (currentRecordTab !== 'date') return;
+  const generation = ++recordGeneration;
 
   const status =
     document.getElementById('recordStatus');
@@ -790,6 +895,7 @@ async function loadRecords() {
       action: 'adminList',
       token
     });
+    if (generation !== recordGeneration) return;
 
     const records = result.records || [];
 
@@ -832,6 +938,7 @@ async function loadRecords() {
     updateBulkUI();
 
   } catch (error) {
+    if (generation !== recordGeneration) return;
 
     status.textContent = error.message;
 
@@ -841,112 +948,45 @@ async function loadRecords() {
 }
 
 
-// 格式化时间
-  
-// 当前后台记录分类
+// 切换分类或退出时，迟到的响应不能覆盖新页面。
 let currentRecordTab = 'date';
+let recordGeneration = 0;
 
-// 重置所有记录表格到「约会邀请」分类
-function resetRecordTables() {
-  const tableIds = ['recordTable', 'careTable', 'visitTable', 'guestbookTable', 'weekendTable', 'dayTable'];
-
-  tableIds.forEach(id => {
-    const table = document.getElementById(id);
-    if (table) table.style.display = 'none';
-  });
-
-  currentRecordTab = 'date';
-
-  document.querySelectorAll('.tab-btn').forEach(button => {
-    button.classList.toggle('active', button.dataset.tab === 'date');
-  });
-
-  const bulkBar = document.getElementById('bulkBar');
-  if (bulkBar) bulkBar.style.display = 'none';
-
-  const dayVisitNote = document.getElementById('dayVisitNote');
-  if (dayVisitNote) dayVisitNote.style.display = 'none';
-
-  document.querySelectorAll('.row-check').forEach(checkbox => {
-    checkbox.checked = false;
-  });
-  document.querySelectorAll('.row-check-all').forEach(checkbox => {
-    checkbox.checked = false;
-    checkbox.indeterminate = false;
-  });
-}
-
-
-
-// 切换后台记录分类
-function switchRecordTab(type) {
-
+function selectTab(type) {
+  recordGeneration++;
   currentRecordTab = type;
-
-  const dateTable = document.getElementById('recordTable');
-  const careTable = document.getElementById('careTable');
-  const visitTable = document.getElementById('visitTable');
-  const guestbookTable = document.getElementById('guestbookTable');
-  const weekendTable = document.getElementById('weekendTable');
-  const dayTable = document.getElementById('dayTable');
-  const bulkBar = document.getElementById('bulkBar');
-  const dayVisitNote = document.getElementById('dayVisitNote');
-
-  // 隐藏所有表格
-  dateTable.style.display = 'none';
-  careTable.style.display = 'none';
-  visitTable.style.display = 'none';
-  guestbookTable.style.display = 'none';
-  weekendTable.style.display = 'none';
-  if (dayTable) dayTable.style.display = 'none';
-  if (dayVisitNote) dayVisitNote.style.display = 'none';
-  if (bulkBar) bulkBar.style.display = 'flex';
-
-  // 更新分类标签高亮
+  document.getElementById('total').textContent = '0';
+  document.getElementById('recordStatus').textContent = '';
+  for (const { tableId } of Object.values(BULK_TABS)) {
+    document.getElementById(tableId).style.display = 'none';
+  }
+  document.getElementById('dayVisitNote').style.display = type === 'day' ? 'block' : 'none';
+  document.getElementById('christmasPanel').hidden = type !== 'christmas' || !configuredBackend;
   document.querySelectorAll('.tab-btn').forEach(button => {
     button.classList.toggle('active', button.dataset.tab === type);
   });
+  clearBulkSelection();
+}
 
-  updateBulkUI();
-
-  // 根据分类显示对应表格
-  if (type === 'date') {
-
-    dateTable.style.display = 'table';
-    loadRecords();
-
-  } else if (type === 'care') {
-
-    careTable.style.display = 'table';
-    loadCareRecords();
-
-  } else if (type === 'visit') {
-
-    visitTable.style.display = 'table';
-    loadVisitRecords();
-
-  } else if (type === 'guestbook') {
-
-    guestbookTable.style.display = 'table';
-    loadGuestbookRecords();
-
-  } else if (type === 'weekend') {
-
-    weekendTable.style.display = 'table';
-    loadWeekendRecords();
-
-  } else if (type === 'day') {
-
-    if (dayTable) dayTable.style.display = 'table';
-    if (dayVisitNote) dayVisitNote.style.display = 'block';
-    loadDayRecords();
-
+function resetRecordTables() {
+  selectTab('date');
+  for (const { bodyId } of Object.values(BULK_TABS)) {
+    document.getElementById(bodyId).textContent = '';
   }
+  document.getElementById('bulkBar').style.display = 'none';
+  document.getElementById('christmasState').textContent = '';
+  document.getElementById('christmasEmailStatus').textContent = '';
+}
 
+function switchRecordTab(type) {
+  selectTab(type);
+  return type === 'christmas' ? refreshChristmas() : reloadCurrentTab();
 }
 
 // 读取归家关怀回复
 async function loadCareRecords() {
+  if (currentRecordTab !== 'care') return;
+  const generation = ++recordGeneration;
 
   const status = document.getElementById('recordStatus');
   const table = document.getElementById('careTable');
@@ -961,6 +1001,7 @@ async function loadCareRecords() {
       action: 'careAdminList',
       token
     });
+    if (generation !== recordGeneration) return;
 
     const records = result.records || [];
     document.getElementById('total').textContent = records.length;
@@ -997,6 +1038,7 @@ async function loadCareRecords() {
     updateBulkUI();
 
   } catch (error) {
+    if (generation !== recordGeneration) return;
 
     status.textContent = error.message;
     handleAuthError(error);
@@ -1006,6 +1048,8 @@ async function loadCareRecords() {
   
 
 async function loadVisitRecords() {
+  if (currentRecordTab !== 'visit') return;
+  const generation = ++recordGeneration;
 
   const status = document.getElementById('recordStatus');
   const table = document.getElementById('visitTable');
@@ -1020,6 +1064,7 @@ async function loadVisitRecords() {
       action: 'careAdminVisitList',
       token
     });
+    if (generation !== recordGeneration) return;
 
     const records = result.records || [];
     document.getElementById('total').textContent = records.length;
@@ -1057,6 +1102,7 @@ async function loadVisitRecords() {
     updateBulkUI();
 
   } catch (error) {
+    if (generation !== recordGeneration) return;
 
     status.textContent = '访客记录读取失败：' + error.message;
     handleAuthError(error);
@@ -1068,6 +1114,8 @@ async function loadVisitRecords() {
   
 // 加载周末手账记录
 async function loadWeekendRecords() {
+  if (currentRecordTab !== 'weekend') return;
+  const generation = ++recordGeneration;
   const status = document.getElementById('recordStatus');
   const table = document.getElementById('weekendTable');
   const body = document.getElementById('weekendRecordBody');
@@ -1077,6 +1125,7 @@ async function loadWeekendRecords() {
 
   try {
     const result = await request({ action: 'weekendAdminList', token });
+    if (generation !== recordGeneration) return;
     const records = result.records || [];
     document.getElementById('total').textContent = records.length;
 
@@ -1110,6 +1159,7 @@ async function loadWeekendRecords() {
     table.style.display = 'table';
     updateBulkUI();
   } catch (error) {
+    if (generation !== recordGeneration) return;
     status.textContent = '周末手账读取失败：' + error.message;
     handleAuthError(error);
   }
@@ -1130,6 +1180,8 @@ async function deleteWeekendRecord(id) {
 
 // 加载“我的一天”记录
 async function loadDayRecords() {
+  if (currentRecordTab !== 'day') return;
+  const generation = ++recordGeneration;
 
   const status = document.getElementById('recordStatus');
   const table = document.getElementById('dayTable');
@@ -1146,6 +1198,7 @@ async function loadDayRecords() {
       action: 'dayAdminList',
       token
     });
+    if (generation !== recordGeneration) return;
 
     const records = result.records || [];
     document.getElementById('total').textContent = records.length;
@@ -1197,6 +1250,7 @@ async function loadDayRecords() {
     updateBulkUI();
 
   } catch (error) {
+    if (generation !== recordGeneration) return;
 
     status.textContent = '“我的一天”记录读取失败：' + error.message;
     updateBulkUI();
@@ -1226,6 +1280,109 @@ async function deleteDayRecord(id) {
   }
 }
 
+// 圣诞回信独立开关，仅在切换至该分类时读取。
+async function syncChristmasStatus(enabled) {
+  if (!configuredBackend || currentRecordTab !== 'christmas') return;
+  const refresh = document.getElementById('christmasRefresh');
+  if (refresh.disabled) return;
+  const state = document.getElementById('christmasState');
+  const open = document.getElementById('christmasOpen');
+  const close = document.getElementById('christmasClose');
+  const changing = typeof enabled === 'boolean';
+  if (changing && !confirm(enabled ? '允许访客寄出圣诞回信吗？' : '暂停接收新的圣诞回信吗？已收到的信会保留。')) return;
+
+  open.disabled = close.disabled = refresh.disabled = true;
+  state.textContent = changing ? '正在保存…' : '正在读取状态…';
+  const session = token;
+  try {
+    const result = await request(changing
+      ? { action: 'christmasAdminSetStatus', token, enabled }
+      : { action: 'christmasGetStatus' });
+    if (session !== token) return;
+    if (typeof result.enabled !== 'boolean') throw new Error('请确认云函数已更新');
+    state.textContent = result.enabled ? '🟢 正在收信' : '🔴 已暂停收信';
+    open.disabled = result.enabled;
+    close.disabled = !result.enabled;
+  } catch (error) {
+    if (session !== token) return;
+    state.textContent = '状态未确认，请刷新重试。' + error.message;
+    handleAuthError(error);
+  } finally {
+    refresh.disabled = false;
+  }
+}
+
+function refreshChristmas() {
+  return Promise.all([loadChristmasRecords(), syncChristmasStatus()]);
+}
+
+function renderChristmasReply(record) {
+  const feedback = Array.isArray(record.feedback) ? record.feedback : [];
+  const tags = feedback.map(tag => `<span class="day-tag">${escapeHTML(tag)}</span>`).join('');
+  const id = Number(record.id);
+  const sent = record.emailSent === true ? '已发送' : record.emailSent === false ? '未发送' : '未知';
+  return `<tr>
+    <td><input type="checkbox" class="row-check" value="${id}" aria-label="选择回信 ${id}"></td>
+    <td><b>${escapeHTML(record.nickname || '匿名星球居民')}</b>
+      <br><small>${escapeHTML(formatDate(record.submitted_at))}</small><br><small>编号 ${id}</small></td>
+    <td>礼物 · ${escapeHTML(record.gift || '—')}<br>雪人 · ${escapeHTML(record.snowman || '—')}
+      <br>来信 · ${escapeHTML(record.letter || '—')}
+      <br><small>星光 ${Number(record.stars) || 0}　彩蛋 ${Number(record.eggs) || 0}</small></td>
+    <td class="letter-text">${tags ? tags + '<br>' : ''}${escapeHTML(record.message || '')}</td>
+    <td class="letter-text">${escapeHTML(record.wish || '—')}</td>
+    <td>${sent}</td>
+    <td><button type="button" class="danger" onclick="deleteChristmasReply(${id})">删除</button></td>
+  </tr>`;
+}
+
+async function loadChristmasRecords() {
+  if (currentRecordTab !== 'christmas') return;
+  const generation = ++recordGeneration;
+  const status = document.getElementById('recordStatus');
+  const table = document.getElementById('christmasTable');
+  const body = document.getElementById('christmasRecordBody');
+  body.textContent = '';
+  table.style.display = 'none';
+  document.getElementById('total').textContent = '0';
+  updateBulkUI();
+  if (!configuredBackend) {
+    status.textContent = '原有后台不含圣诞回信。请在 christmas/config.js 中配置支付宝云 website-api 地址，然后刷新并重新登录。';
+    return;
+  }
+  status.textContent = '正在读取圣诞回信…';
+  try {
+    const { records } = await request({ action: 'christmasAdminList', token });
+    if (generation !== recordGeneration) return;
+    if (!Array.isArray(records)) throw new Error('请确认云函数已更新');
+    document.getElementById('total').textContent = records.length;
+    if (!records.length) {
+      status.textContent = '暂时还没有人寄出圣诞回信。';
+      return;
+    }
+    const wishes = records.filter(item => item.wish).length;
+    const hugs = records.filter(item => Array.isArray(item.feedback) &&
+      item.feedback.some(label => String(label).includes('拥抱'))).length;
+    status.textContent = `最近 ${records.length} 封回信中有 ${wishes} 个愿望、${hugs} 个拥抱`;
+    body.innerHTML = records.map(renderChristmasReply).join('');
+    table.style.display = 'table';
+    updateBulkUI();
+  } catch (error) {
+    if (generation !== recordGeneration) return;
+    status.textContent = '读取圣诞回信失败。' + error.message;
+    handleAuthError(error);
+  }
+}
+
+async function deleteChristmasReply(id) {
+  if (!confirm('确定删除这封圣诞回信吗？删除后无法恢复。')) return;
+  try {
+    await request({ action: 'christmasAdminDelete', token, id });
+    await loadChristmasRecords();
+  } catch (error) {
+    if (!handleAuthError(error)) alert('未能删除回信。' + error.message);
+  }
+}
+
 // 后台各记录分类对应的表格、表体
 const BULK_TABS = {
   date: { tableId: 'recordTable', bodyId: 'recordBody', label: '约会邀请' },
@@ -1233,7 +1390,8 @@ const BULK_TABS = {
   visit: { tableId: 'visitTable', bodyId: 'visitRecordBody', label: '访客访问记录' },
   guestbook: { tableId: 'guestbookTable', bodyId: 'guestbookRecordBody', label: '访客留言' },
   weekend: { tableId: 'weekendTable', bodyId: 'weekendRecordBody', label: '周末手账' },
-  day: { tableId: 'dayTable', bodyId: 'dayRecordBody', label: '我的一天' }
+  day: { tableId: 'dayTable', bodyId: 'dayRecordBody', label: '我的一天' },
+  christmas: { tableId: 'christmasTable', bodyId: 'christmasRecordBody', label: '圣诞回信' }
 };
 
 function getBulkConfig() {
@@ -1272,7 +1430,7 @@ function updateBulkUI() {
 
   if (count) count.textContent = String(ids.length);
   if (deleteBtn) deleteBtn.disabled = ids.length === 0;
-  if (bar) bar.style.display = 'flex';
+  if (bar) bar.style.display = currentRecordTab === 'christmas' && !ids.length ? 'none' : 'flex';
 
   if (selectAll) {
     selectAll.checked = checkboxes.length > 0 && selected.length === checkboxes.length;
@@ -1313,7 +1471,8 @@ function reloadCurrentTab() {
     visit: loadVisitRecords,
     guestbook: loadGuestbookRecords,
     weekend: loadWeekendRecords,
-    day: loadDayRecords
+    day: loadDayRecords,
+    christmas: loadChristmasRecords
   };
 
   const loader = loaders[currentRecordTab];
@@ -1362,9 +1521,11 @@ async function deleteSelectedBatch() {
 }
 
 // 发送测试邮件，确认邮件通知配置
-async function testDayEmail() {
-  const button = document.getElementById('dayEmailTestBtn');
-  const status = document.getElementById('dayEmailStatus');
+async function testEmail(category) {
+  const christmas = category === 'christmas';
+  const button = document.getElementById(christmas ? 'christmasEmail' : 'dayEmailTestBtn');
+  const status = document.getElementById(christmas ? 'christmasEmailStatus' : 'dayEmailStatus');
+  const label = button.textContent;
 
   if (button) {
     button.disabled = true;
@@ -1374,30 +1535,32 @@ async function testDayEmail() {
 
   try {
     const result = await request({
-      action: 'dayAdminEmailTest',
+      action: christmas ? 'christmasAdminEmailTest' : 'dayAdminEmailTest',
       token
     });
 
     const message = result.message || '测试邮件已发送';
     if (status) status.textContent = message;
-    alert(message);
+    if (!christmas) alert(message);
 
   } catch (error) {
     const message = '测试邮件发送失败：' + error.message;
     if (status) status.textContent = message;
-    alert(message);
+    if (!christmas) alert(message);
     handleAuthError(error);
 
   } finally {
     if (button) {
       button.disabled = false;
-      button.textContent = '📧 测试邮件通知';
+      button.textContent = label;
     }
   }
 }
 
 // 加载访客留言
 async function loadGuestbookRecords() {
+  if (currentRecordTab !== 'guestbook') return;
+  const generation = ++recordGeneration;
 
   const table = document.getElementById('guestbookTable');
   const body = document.getElementById('guestbookRecordBody');
@@ -1411,6 +1574,7 @@ async function loadGuestbookRecords() {
       action: 'guestbookAdminList',
       token
     });
+    if (generation !== recordGeneration) return;
 
     if (!result.success || !Array.isArray(result.records)) {
       throw new Error('留言数据格式不正确');
@@ -1448,6 +1612,7 @@ async function loadGuestbookRecords() {
     updateBulkUI();
 
   } catch (error) {
+    if (generation !== recordGeneration) return;
 
     body.innerHTML = `
       <tr>
@@ -1783,38 +1948,13 @@ async function changeCareSubmissionStatus(enabled) {
 
 
 // 刷新记录和开关状态
-
-
-
 async function refreshDashboard() {
-
-  let recordTask;
-
-  if (currentRecordTab === 'date') {
-    recordTask = loadRecords();
-  } else if (currentRecordTab === 'care') {
-    recordTask = loadCareRecords();
-  } else if (currentRecordTab === 'visit') {
-    recordTask = loadVisitRecords();
-  } else if (currentRecordTab === 'guestbook') {
-    recordTask = loadGuestbookRecords();
-  } else if (currentRecordTab === 'weekend') {
-    recordTask = loadWeekendRecords();
-  } else if (currentRecordTab === 'day') {
-    recordTask = loadDayRecords();
-  }
-
   await Promise.all([
-    recordTask,
+    currentRecordTab === 'christmas' ? refreshChristmas() : reloadCurrentTab(),
     loadSubmissionStatus(),
     loadCareSubmissionStatus()
   ]);
-
 }
-
-
-
-
 
 // 删除记录
 async function deleteRecord(id) {
@@ -1875,12 +2015,11 @@ async function deleteCareRecord(id) {
 }
 
 
-// 退出登录
 
 // 退出登录
 function logout() {
 
-  sessionStorage.removeItem('adminToken');
+  sessionStorage.removeItem(tokenKey);
 
   token = '';
 
@@ -1943,24 +2082,21 @@ document.addEventListener('change', function (event) {
 });
 
 
-// 页面刷新后恢复登录
-if (token) {
-
+function openDashboard() {
   document.getElementById('loginPage').style.display = 'none';
-
   document.getElementById('dashboard').style.display = 'block';
-
   resetRecordTables();
-
-  Promise.all([
-    loadRecords(),
-    loadSubmissionStatus(),
-    loadCareSubmissionStatus()
-  ]);
-
+  return refreshDashboard();
 }
 
-
+if (configuredBackend) {
+  connectBackend(configuredBackend);
+  if (token) openDashboard();
+} else {
+  document.getElementById('backendInfo').textContent =
+    '尚未配置支付宝云。请在 christmas/config.js 填写 website-api 地址，或选择原有后台。';
+  document.getElementById('legacyLogin').hidden = false;
+}
 
 </script>
 
