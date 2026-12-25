@@ -1,0 +1,93 @@
+/* Small, self-contained paper theatres for the tree and snowman. */
+.xp-play {
+  --pine:#185146;
+  --berry:#a13834;
+  --ink:#5b4130;
+  display:grid;
+  margin:auto;
+  width:min(100%,400px);
+  gap:8px;
+  line-height:1.4;
+  text-align:center;
+  color:var(--ink);
+  font-size:14px;
+  font-family:inherit;
+}
+.xp-play, .xp-play * {box-sizing:border-box}
+.xp-play button {
+  cursor:pointer;
+  color:inherit;
+  font:inherit;
+  background:none;
+  border:0;
+  padding:0;
+  margin:0;
+  min-width:0;
+  min-height:0;
+  border-radius:10px;
+  box-shadow:none;
+  letter-spacing:0;
+  touch-action:manipulation;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.xp-play button:disabled {cursor:default;opacity:.53}
+.xp-play button:focus-visible, .xp-play input:focus-visible {outline:2px solid #c8782c;outline-offset:1px}
+.xp-play .xp-scene {
+  position:relative;
+  overflow:hidden;
+  border-radius:40px 40px 12px 12px;
+  box-shadow:0 2px 0 #b38345,0 4px 7px #85431425;
+  touch-action:manipulation;
+  width:100%;
+  background:#152443;
+}
+.xp-play .xp-scene:after {content:'';position:absolute;inset:4px;border-radius:36px 36px 9px 9px;border:1px solid #ffde9f88;pointer-events:none}
+.xp-play svg {display:block;width:100%;height:auto;max-width:none;overflow:visible}
+.xp-play .xp-scene svg {overflow:hidden}
+.xp-play .xp-hint {font-size:13px;color:var(--ink);margin:2px 0 0;line-height:1.5;min-height:1.5em;letter-spacing:0}
+.xp-play .xp-items, .xp-play .xp-tabs, .xp-play .xp-save {display:flex;align-items:stretch;gap:5px}
+.xp-play .xp-items button {
+  background:linear-gradient(#fffdf3,#f6e4c6);
+  border:1px solid #d8b888;
+  border-bottom-width:2px;
+  padding:3px 0;
+  flex:1;
+  font-size:12px;
+  line-height:1.3;
+  touch-action:none;
+  cursor:grab;
+}
+.xp-play .xp-items svg {height:32px;width:100%;pointer-events:none}
+.xp-play .xp-items button[aria-pressed=true] {background:#fff9df;border-color:#267069;box-shadow:inset 0 0 0 1px #267069;color:#195348}
+.xp-play .xp-tabs {padding:3px;border-radius:11px;background:#89531613}
+.xp-play .xp-tabs button {flex:1;padding:6px 0;font-size:13px;font-weight:600}
+.xp-play .xp-tabs [aria-pressed=true] {background:var(--pine);color:#fff5da;box-shadow:0 2px 3px #4f351822}
+.xp-play .xp-save {gap:9px}
+.xp-play .xp-save input {
+  border-radius:12px;border:1px solid #cfab7f;background:#fffcf2;color:var(--ink);font:inherit;
+  font-size:16px;min-width:0;flex:1;margin:0;padding:6px 10px;width:0;
+}
+.xp-play .xp-save input::placeholder {font-size:13px;color:#8d7459}
+.xp-play button.xp-action {flex:1.3;color:#fff7e6;font-weight:bold;background:linear-gradient(#be4945,#9f302f);border:1px solid #912d25;box-shadow:0 2px 0 #71231a;min-height:40px;white-space:nowrap}
+.xp-play button.xp-undo {font-size:13px;flex:1;color:var(--pine);border:1px solid #397265}
+.xp-play .xp-items button:active,.xp-play button.xp-action:active {transform:translateY(2px);box-shadow:none}
+.xp-play [data-hung] {cursor:grab;touch-action:none}
+.xp-play [data-pat] {cursor:pointer;-webkit-tap-highlight-color:transparent}
+.xp-play [data-pat]:focus-visible {outline:1px dashed white;outline-offset:3px}
+.xp-play .xp-glow {animation:xp-twinkle 2.2s ease-in-out infinite alternate}
+.xp-play .xp-flake {animation:xp-flake 9s linear infinite}
+.xp-play .xp-jiggle {transform-origin:50% 95%;animation:xp-jiggle .45s ease-in-out}
+.xp-play .xp-blink {animation:xp-blink 5s linear infinite;transform-box:fill-box;transform-origin:center}
+.xp-play .xp-halo {transition:opacity .4s}
+.xp-play .xp-fly {pointer-events:none;position:absolute;width:52px;z-index:1;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 3px #1c1d2955)}
+.xp-play .xp-fly svg {height:48px}
+.xp-play {position:relative}
+@keyframes xp-twinkle {0%{opacity:.48}100%{opacity:1}}
+@keyframes xp-flake {0%{transform:translate(0,-8px)}100%{transform:translate(18px,208px)}}
+@keyframes xp-jiggle {25%{transform:scale(1.06,.93) rotate(-3deg)}60%{transform:scale(.97,1.04) rotate(2deg)}}
+@keyframes xp-blink {0%,48%,52%,100%{transform:scaleY(1)}50%{transform:scaleY(.08)}}
+@media (prefers-reduced-motion:reduce) {
+  .xp-play * {animation:none!important;transition:none!important}
+}
