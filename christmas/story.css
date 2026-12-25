@@ -27,7 +27,7 @@ nav{right:3vw}
 .eyebrow i:after{content:"✦";position:absolute;right:-.5em;top:0;transform:translateY(-50%);font-size:.77em;text-shadow:0 0 10px orange}
 .eyebrow i:last-child{transform:scaleX(-1)}
 h1{width:100%;margin:2.8% auto 1%;line-height:0}
-h1 img{width:100%;pointer-events:none}
+h1 img{width:100%;aspect-ratio:3/1;pointer-events:none}
 .intro p{margin:1% 0 7%;color:#fff5dd;font:clamp(15px,1.34vw,28px)/1.9 var(--serif);letter-spacing:.07em;text-shadow:0 2px 4px #051626}
 .ribbon,.action{position:relative;display:inline-flex;justify-content:center;align-items:center;gap:.8em;border-radius:60px;background:linear-gradient(#c34738,#a12520 55%,#841b19);color:#fff1ce;border:2px solid #f6ce83;font-size:clamp(17px,1.35vw,25px);padding:.83em 1.8em;line-height:1.45;letter-spacing:.12em;font-weight:bold;box-shadow:0 4px #611b11,0 8px 20px #040f1980,0 0 24px #ffc87335;transition:transform .2s,filter .2s}
 .ribbon:before{content:"";position:absolute;inset:4px;border:1px solid #ffd8939e;border-radius:90px;pointer-events:none}
@@ -62,7 +62,7 @@ h1 img{width:100%;pointer-events:none}
 article{position:relative;background:radial-gradient(ellipse at center,#fffcf2,#fff4db 72%,#f8e6c5);text-align:center;min-height:210px;overflow-wrap:anywhere}
 .dismiss{position:absolute;right:11px;top:10px;background:#1a3338db;z-index:5;color:#fff3d0;border:1px solid #f9e6b3;border-radius:50%;font:25px/34px Arial;width:36px;height:36px}
 #art{position:relative}
-#art img{display:block;width:100%;max-height:29dvh;object-fit:cover}
+#art img{display:block;width:100%;aspect-ratio:2;max-height:29dvh;object-fit:cover;background:#163953}
 .content{padding:26px 7% 30px}
 #kicker{color:#a47940;font:bold 13px var(--serif);letter-spacing:.18em;min-height:18px}
 #kicker:before,#kicker:after{content:"✦";color:#bc8b46}

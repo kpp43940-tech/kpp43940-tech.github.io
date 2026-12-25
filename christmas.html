@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <title>圣诞奇遇记 · 星球的冬日来信</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="christmas/story.css">
+<link rel="stylesheet" href="christmas/story.css?v=mail2">
 <link rel="stylesheet" href="christmas/play.css">
 </head>
 <body>
@@ -24,7 +24,7 @@
  <picture><source media="(max-aspect-ratio: 9/10)" srcset="christmas/phone.webp"><img class="scene" src="christmas/cover.webp" fetchpriority="high" alt="冬夜的雪地里，小狐狸正望着一颗装满灯火和小木屋的水晶球"></picture>
  <section class="intro">
    <div class="eyebrow"><i></i>星球的冬日来信<i></i></div>
-   <h1><img src="christmas/title.webp" alt="圣诞奇遇记"></h1>
+   <h1><img src="christmas/title.webp" fetchpriority="high" alt="圣诞奇遇记"></h1>
    <p id="lead">今夜，雪落在小镇，也落在写给你的信上。</p>
    <button class="ribbon" id="invite"><svg><use href="#mail"/></svg><span>拆开邀请函</span><svg><use href="#arrow"/></svg></button>
  </section>
@@ -33,7 +33,7 @@
 </main>
 <main id="village" hidden aria-label="圣诞小镇">
  <div id="land">
-  <picture><source media="(max-aspect-ratio: 9/10)" srcset="christmas/street.webp"><img class="scene" src="christmas/town.webp" alt="雪山脚下的小镇，点击地名探索" loading="lazy"></picture>
+  <picture><source media="(max-aspect-ratio: 9/10)" srcset="christmas/street.webp"><img class="scene" src="christmas/town.webp" alt="雪山脚下的小镇，点击地名探索" fetchpriority="low"></picture>
   <div id="pins"></div>
   <button class="secret" id="light" aria-label="点亮路灯"></button>
  </div>
@@ -63,9 +63,9 @@
  </article>
 </dialog>
 <audio id="track" preload="none" loop src="christmas/winter.wav"></audio>
-<script src="christmas/config.js?v=mail1"></script>
+<script src="christmas/config.js?v=mail2"></script>
 <script src="christmas/play.js"></script>
 <script src="christmas/weather.js"></script>
-<script src="christmas/story.js"></script>
+<script src="christmas/story.js?v=mail2"></script>
 </body>
 </html>

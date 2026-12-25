@@ -3,7 +3,9 @@
 const $=id=>document.getElementById(id);
 const imagePath=name=>window.WINTER_FILES?.[name]||'christmas/'+name+'.webp';
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const paper=$('paper'), panel=$('panel'), api=(window.CHRISTMAS_API||'').trim();
+const paper=$('paper'), panel=$('panel');
+const offline=!!window.WINTER_FILES||location.protocol==='file:';
+const api=offline?'':(window.CHRISTMAS_API||'').trim();
 const places={
   home:['暖冬小屋',21,53,21,42], tree:['圣诞树',49,63,50,63],
   post:['圣诞邮局',81,54,80,42],snowman:['堆雪人',21,91,20,82],
@@ -59,6 +61,14 @@ if(enclosure.startsWith('#letter=')){
 const preview=!!special&&new URLSearchParams(location.search).get('preview')==='1'&&
  (location.protocol==='file:'||['localhost','127.0.0.1'].includes(location.hostname));
 const key='snow.v1.'+(special?'invited':'public');
+if(!window.WINTER_FILES){
+ const warm=name=>{const img=new Image();img.fetchPriority='low';img.src=imagePath(name)};
+ warm('post');
+ window.addEventListener('load',()=>{
+   warm('cabin');
+   if(special)warm('duet');
+ },{once:true});
+}
 function fresh(){return {done:{},eggs:[],nick:'',entered:false,read:false}}
 let state=fresh();
 try{
@@ -116,7 +126,7 @@ async function send(action,data={}){
  if(!api)throw Error('邮局还没连上云端。');
  const u=new URL(api);
  if(u.protocol!=='https:'&&!['localhost','127.0.0.1'].includes(u.hostname))throw Error('邮局地址配置有误。');
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),18000);
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),action==='christmasGetStatus'?5500:18000);
  try{
    const response=await fetch(u,{method:'POST',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...data}),signal:controller.signal});
    const result=await response.json();
@@ -411,8 +421,9 @@ function reply(){
  <textarea class="field" maxlength="1000" id="message" aria-label="回信" placeholder="我也有几句话想说……">${escape(data.message)}</textarea>
  ${wishText?`<label><input type="checkbox" id="share"> 附上我的愿望「${escape(wishText)}」</label>`:''}
  <label class="fine"><input type="checkbox" id="shareTrip"> 附上雪人名、礼物、收藏的信和收集进度</label>
- <small id="status" role="status">${api?'正在查收邮局的营业时间……':'邮局还没有连接云端。你可以把回信保存到本机，再亲手送给对方。'}</small>
- <button id="send" class="action" hidden>寄出回信</button>${button('saveDraft','下载回信','ghost')}</form>`,'post','圣诞邮局 · 寄件处');
+ <small>${offline?'这是离线版，回信只保存到本机。':'寄出后，网站主人会在后台和通知邮件中读到你选填的内容。'}</small>
+ <small id="status" role="status"></small>
+ ${offline?button('saveDraft','下载回信','ghost'):'<button id="send" type="submit" class="action">寄出回信</button>'}</form>`,'post','圣诞邮局 · 寄件处');
  const form=$('reply'),sendButton=$('send'),status=$('status');
  const capture=()=>({
    nick:$('sender').value.trim(),message:$('message').value.trim(),
@@ -423,24 +434,57 @@ function reply(){
    if(feedback.length||wish||message)return true;
    toast('选择一种感受，或者写几句话吧。');return false;
  };
- on('saveDraft',()=>{
+ if(offline)on('saveDraft',()=>{
    const d=capture();if(!validate(d))return;
    const t=['给圣诞小镇的回信',d.feedback.join(' · '),d.message,d.wish?'愿望：'+d.wish:'',$('shareTrip').checked?'雪人：'+state.done.snowman.name+'\n礼物：'+gifts[state.done.gift.i][0]+'\n'+letters[state.done.post.i][0]+'\n星光 '+count()+'/6，彩蛋 '+state.eggs.length+'/9':'','—— '+(d.nick||'匿名旅人')].filter(Boolean).join('\n\n');
+   if(/MicroMessenger/i.test(navigator.userAgent)){
+     const box=document.createElement('textarea');box.className='field';box.readOnly=true;box.value=t;
+     status.textContent='请长按下面的文字复制，再发给朋友。';status.append(box);box.select();return;
+   }
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));a.download='圣诞回信.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
  });
- if(api)send('christmasGetStatus').then(r=>{
-   status.textContent=r.enabled?'寄出后，网站主人会在后台和通知邮件中读到你选填的内容。':'邮局暂时停止收信，你可以先下载回信。';
-   sendButton.hidden=!r.enabled;
- }).catch(()=>status.textContent='没有联系上邮局。请稍后重新打开，或先下载回信。');
+ form.onsubmit=e=>e.preventDefault();
+ if(offline){
+   if(/MicroMessenger/i.test(navigator.userAgent))$('saveDraft').textContent='生成可复制的回信';
+   return;
+ }
+ if(!api){
+   status.textContent='邮局配置加载失败，请检查网络后重试。';
+   sendButton.textContent='重新加载配置';
+   sendButton.type='button';
+   sendButton.onclick=()=>{
+     sendButton.disabled=true;
+     const script=document.createElement('script');
+     script.src='christmas/config.js?retry='+Date.now();
+     script.onload=script.onerror=()=>{
+       sendButton.disabled=false;
+       api=(window.CHRISTMAS_API||'').trim();
+       if(api)reply();
+     };
+     document.head.append(script);
+   };
+   return;
+ }
+ // 查营业状态仅作为提示。真正寄信时云函数仍会核对收信开关。
+ let attempted=false;
+ send('christmasGetStatus').then(r=>{
+   if(attempted||!form.isConnected)return;
+   if(r.enabled===false){
+     status.textContent='邮局暂时停止收信，稍后再来吧。';
+     sendButton.disabled=true;
+   }
+ }).catch(()=>{
+   if(!attempted)status.textContent='暂时查不到收信状态，可以直接尝试寄出。';
+ });
  form.onsubmit=async e=>{
    e.preventDefault();
-   if(busy||sendButton.hidden)return;
+   if(busy||sendButton.disabled)return;
    const d=capture();if(!validate(d))return;
    const payload={nickname:d.nick,feedback:d.feedback,message:d.message,wish:d.wish};
    if($('shareTrip').checked)Object.assign(payload,{snowman:state.done.snowman.name,gift:gifts[state.done.gift.i][0],letter:letters[state.done.post.i][0],stars:count(),eggs:state.eggs.length});
    const fingerprint=JSON.stringify(payload);
    if(retry?.fingerprint!==fingerprint)retry={fingerprint,requestId:Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')};
-   busy=true;
+   busy=true;attempted=true;
    for(const c of form.elements)c.disabled=true;
    status.textContent='小狐狸正在盖邮戳……';
    try{
@@ -450,7 +494,10 @@ function reply(){
        page('回信已送达','<p>小狐狸把信放进了网站主人的收件箱。<br>谢谢你，也祝你有一个温柔的夜晚。</p>'+button('return','回到小镇'),'post','圣诞邮局');
        on('return',close);
      }else toast('圣诞回信已送达');
-   }catch(err){status.textContent=(err.name==='AbortError'?'邮局暂时没有回应，请重试。':err.message)+' 也可以先保存到本机。'}
+   }catch(err){
+     status.textContent=(err.name==='AbortError'||err instanceof TypeError||err instanceof SyntaxError?'暂时无法确认是否送达，请检查网络后重试。':err.message)+' 回信仍保留在本页。';
+     sendButton.textContent='重新寄出';
+   }
    finally{busy=false;for(const c of form.elements)c.disabled=false}
  };
 }
